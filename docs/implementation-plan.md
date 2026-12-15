@@ -306,7 +306,7 @@ static func generate_board(cols: int, rows: int, tiles: Array, rng_seed: int) ->
 | Phase 0/1 설계 문서 (intake·design-brief·learning-loop-contract·level-plan·technical-design·asset-guide) | ☑ 완료 (2026-12-15) |
 | 구현 계획·플레이테스트 스크립트 문서 | ☑ 완료 (2026-12-15) |
 | Phase 0 워밍업 | ☑ 완료 (2026-12-15 · 연습 프로젝트 `match3-lab`, 웹 빌드까지 확인) |
-| Phase 1 규칙·테스트 | ◐ 진행 중 — Step 1.1~1.2 완료 (2026-12-15 · 프로젝트 초기화 + `scripts/frac.gd` 분수 비교 함수) |
+| Phase 1 규칙·테스트 | ◐ 진행 중 — Step 1.1~1.3 완료 (2026-12-15 · 프로젝트 초기화 + `scripts/frac.gd` + 헤드리스 테스트 `passed=5 failed=0`) |
 | Phase 2 그레이박스 | ☐ |
 | Phase 3 학습 규칙·등불 6개·세이브 | ☐ |
 | Phase 4 손맛·프레젠테이션 | ☐ |

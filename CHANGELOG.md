@@ -1,5 +1,16 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.1.4 — 2026-12-15 (Phase 1 Step 1.3 — 헤드리스 자동 테스트)
+
+### 추가
+- `tests/test_fraction.gd`: `Frac` 순수 함수 5개 검사(headless SceneTree 스크립트)
+  - `1/2 == 2/4`, `3/4 == 9/12`, `2/3 != 3/4`, `family_key(6, 8) == "3/4"`, `gcd(12, 18) == 6`
+
+### 확인
+- 정상 실행: `passed=5 failed=0`, 종료 코드 0
+- 일부러 틀린 검사 추가 시: `ERROR: FAIL: intentional failure`, `passed=5 failed=1`, 종료 코드 1 확인 후 원복
+- 원복 후 재실행: `passed=5 failed=0`, 종료 코드 0
+
 ## v0.1.3 — 2026-12-15 (Phase 1 Step 1.2 — 분수 비교 함수)
 
 ### 추가
