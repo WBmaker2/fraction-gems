@@ -129,13 +129,26 @@ func handle_swap_logic(pos_a: Vector2i, pos_b: Vector2i):
 	
 	await get_tree().create_timer(0.3).timeout
 	
-	if find_matches().size() > 0:
+	if not MatchRules.find_match_groups(grid).is_empty():
 		process_board_state()
 	else:
 		swap_pieces(pos_a, pos_b)
 		Audio.play("res://sounds/tile-swap.ogg", false, 2, 0.3)
+		_shake_tiles(pos_a, pos_b)
 		await get_tree().create_timer(0.3).timeout
 		is_swapping = false
+
+# 무효 스왑: 두 타일을 좌우로 흔들어 '안 돼!' 피드백
+func _shake_tiles(pos_a: Vector2i, pos_b: Vector2i) -> void:
+	for pos in [pos_a, pos_b]:
+		var tile = grid[pos.x][pos.y]
+		if tile == null:
+			continue
+		var tween = tile.create_tween()
+		tween.tween_property(tile, "rotation", 0.12, 0.05)
+		tween.tween_property(tile, "rotation", -0.12, 0.09)
+		tween.tween_property(tile, "rotation", 0.07, 0.07)
+		tween.tween_property(tile, "rotation", 0.0, 0.06)
 
 func swap_pieces(a: Vector2i, b: Vector2i):
 	
@@ -152,49 +165,38 @@ func swap_pieces(a: Vector2i, b: Vector2i):
 		piece_a.move_to(grid_to_pixel(b.x, b.y), false)
 		piece_b.move_to(grid_to_pixel(a.x, a.y), false)
 
-func find_matches() -> Array:
-	
-	var matched_dict = {}
-
-	for y in height:
-		for x in range(width - 2):
-			var p1 = grid[x][y]; var p2 = grid[x+1][y]; var p3 = grid[x+2][y]
-			if p1 and p2 and p3 and p1.num == p2.num and p1.num == p3.num and p1.den == p2.den and p1.den == p3.den:
-				for p in [p1, p2, p3]: matched_dict[p] = true
-
-	for x in width:
-		for y in range(height - 2):
-			var p1 = grid[x][y]; var p2 = grid[x][y+1]; var p3 = grid[x][y+2]
-			if p1 and p2 and p3 and p1.num == p2.num and p1.num == p3.num and p1.den == p2.den and p1.den == p3.den:
-				for p in [p1, p2, p3]: matched_dict[p] = true
-
-	return matched_dict.keys()
-
 func process_board_state():
 	
 	combo_count = 0 
-	var matches = find_matches()
+	var groups = MatchRules.find_match_groups(grid)
 	
-	while matches.size() > 0:
+	while groups.size() > 0:
 		combo_count += 1
 		Audio.play("res://sounds/tile-match.ogg", true, 1.0 + (combo_count * 0.1))
+		var result = MatchRules.score_groups(groups, grid, combo_count)
+		print("combo=%d groups=%d energy=%d bonus=%d score=%d mixed=%d same_only=%d" % [combo_count, groups.size(), result.energy, result.bonus, result.score, result.mixed_groups, result.same_only_groups])
 		
-		for piece in matches:
-			var effect = sparkles_scene.instantiate()
-			effect.position = piece.position
-			container.add_child(effect)
-			
-			grid[piece.grid_position.x][piece.grid_position.y] = null
-			
-			var tween = piece.create_tween()
-			tween.tween_property(piece, "scale", Vector2.ZERO, 0.2)
-			tween.finished.connect(piece.queue_free)
+		for group in groups:
+			for pos in group:
+				var p: Vector2i = pos
+				var piece = grid[p.x][p.y]
+				if piece == null:
+					continue
+				var effect = sparkles_scene.instantiate()
+				effect.position = piece.position
+				container.add_child(effect)
+				
+				grid[p.x][p.y] = null
+				
+				var tween = piece.create_tween()
+				tween.tween_property(piece, "scale", Vector2.ZERO, 0.2)
+				tween.finished.connect(piece.queue_free)
 		
 		await get_tree().create_timer(0.3).timeout
 		await collapse_columns()
 		await refill_board()
 		
-		matches = find_matches()
+		groups = MatchRules.find_match_groups(grid)
 	
 	is_swapping = false
 

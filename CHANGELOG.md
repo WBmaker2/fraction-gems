@@ -1,5 +1,20 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.1.9 — 2026-12-15 (Phase 2 Step 2.4 — 새 매치 규칙을 스왑·해소 루프에 연결)
+
+### 변경
+- `scripts/main.gd`
+  - 기존 `find_matches()` 제거, `MatchRules.find_match_groups(grid)`로 매치 판정
+  - `process_board_state()`: 그룹별 타일 제거(교차점 중복 제거) → 낙하 → 보충 → 재탐지 연쇄 반복
+  - 매 물결마다 `MatchRules.score_groups(groups, grid, combo_count)` 결과를 콘솔에 출력 (`combo`, `groups`, `energy`, `bonus`, `score`, `mixed`, `same_only`)
+  - 무효 스왑 시 원위치 복귀 + 두 타일 회전 흔들림 `_shake_tiles()` 추가
+
+### 확인
+- 무효 스왑: 보드 변화 없음, 흔들림 중 회전 0.08rad, `is_swapping = true` → 0.3초 뒤 정상 복귀
+- 유효 스왑 `1/2, 2/4, 1/2`: 3칸 제거 후 `combo=1 groups=1 energy=3 bonus=0 score=50 mixed=1 same_only=0`
+- 이어진 연쇄: `combo=2 groups=1 energy=0 bonus=0 score=80 mixed=0 same_only=1`, 종료 후 64칸 모두 채워짐
+- 오류 로그 없음
+
 ## v0.1.8 — 2026-12-15 (Phase 2 Step 2.3 — 매치 규칙 순수 함수와 테스트)
 
 ### 추가
