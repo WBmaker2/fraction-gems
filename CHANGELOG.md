@@ -1,5 +1,22 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.1.7 — 2026-12-15 (Phase 2 Step 2.2 — 분수 타일 4종 그레이박스)
+
+### 변경
+- `scripts/tile.gd`
+  - 타일 값을 `type: String` → `num: int`, `den: int`로 교체
+  - `setup_fraction(num, den)` 추가, `_draw()` + `draw_string()`으로 가로선 있는 분수 숫자 표시
+  - 그레이박스 임시 색: 분모 2 = 파랑(`#4f7cff`), 분모 4 = 빨강(`#e85d5d`), 기타 = 회색
+  - 템플릿 `Sprite2D`는 숨김, 호버 시 타일 전체 살짝 확대, `move_to` 위치 이동·착지음 유지
+- `scripts/main.gd`
+  - 임시 더미 분수 4종 풀 `FRACTION_POOL` 추가 (`1/2, 2/4, 1/4, 3/4`)
+  - `spawn_at()`이 텍스처 랜덤 선택 대신 `setup_fraction()`으로 분수 타일 생성
+  - `find_matches()`는 Step 2.3 전까지 같은 표기(`num`·`den` 동일)끼리만 임시 매치
+
+### 확인
+- 실행 화면 8×8 보드에 분수 4종 표시 확인: `1/2` 20개, `2/4` 14개, `1/4` 16개, `3/4` 14개
+- 타일 64개 생성, 스왑→3매치→연쇄 해소 후 `is_swapping = false`로 정상 복귀, 오류 로그 없음
+
 ## v0.1.6 — 2026-12-15 (Phase 2 Step 2.1 — 템플릿 해부)
 
 ### 문서

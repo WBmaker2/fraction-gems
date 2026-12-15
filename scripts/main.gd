@@ -25,6 +25,14 @@ var first_touch = Vector2i(-1, -1)
 var is_swapping = false
 var combo_count: int = 0
 
+# Phase 2.2 임시 더미 분수 4종 (x = 분자, y = 분모). Phase 2.3/3.3에서 스테이지 타일 풀로 교체
+const FRACTION_POOL := [
+	Vector2i(1, 2),
+	Vector2i(2, 4),
+	Vector2i(1, 4),
+	Vector2i(3, 4),
+]
+
 # Functions
 
 func _ready():
@@ -67,11 +75,11 @@ func setup_grid_array():
 func spawn_at(x, y):
 	
 	var created_piece = tile_scene.instantiate() 
-	var random_index = randi_range(0, textures.size() - 1)
+	var fraction: Vector2i = FRACTION_POOL[randi_range(0, FRACTION_POOL.size() - 1)]
+	created_piece.setup_fraction(fraction.x, fraction.y)
 	
 	container.add_child(created_piece) 
 	
-	created_piece.set_tile_type(str(random_index), textures[random_index]) 
 	created_piece.tile_pressed.connect(_on_tile_pressed) 
 	created_piece.grid_position = Vector2i(x, y) 
 	created_piece.position = grid_to_pixel(x, y) 
@@ -151,13 +159,13 @@ func find_matches() -> Array:
 	for y in height:
 		for x in range(width - 2):
 			var p1 = grid[x][y]; var p2 = grid[x+1][y]; var p3 = grid[x+2][y]
-			if p1 and p2 and p3 and p1.type == p2.type and p1.type == p3.type:
+			if p1 and p2 and p3 and p1.num == p2.num and p1.num == p3.num and p1.den == p2.den and p1.den == p3.den:
 				for p in [p1, p2, p3]: matched_dict[p] = true
 
 	for x in width:
 		for y in range(height - 2):
 			var p1 = grid[x][y]; var p2 = grid[x][y+1]; var p3 = grid[x][y+2]
-			if p1 and p2 and p3 and p1.type == p2.type and p1.type == p3.type:
+			if p1 and p2 and p3 and p1.num == p2.num and p1.num == p3.num and p1.den == p2.den and p1.den == p3.den:
 				for p in [p1, p2, p3]: matched_dict[p] = true
 
 	return matched_dict.keys()
