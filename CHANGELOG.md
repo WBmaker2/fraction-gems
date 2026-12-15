@@ -1,5 +1,20 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.1.5 — 2026-12-15 (Phase 1 Step 1.4 — 스테이지 데이터 뼈대, Phase 1 완료)
+
+### 추가
+- `data/stages.json` 스테이지 데이터 뼈대
+  - `version: 1`, `lanterns` 배열에 등불 1(`lantern-1`) 데이터
+  - 제목 `첫 등불 — 반의 얼굴들`, 학습 문장 `1/2 = 2/4 = 3/6`
+  - 보드 7×7, 이동 16, 목표 에너지 8, 시드 101
+  - 타일 풀 7종(가중치 포함): 1/2, 2/4, 3/6, 1/4, 2/8, 3/4, 6/8
+  - 실패 힌트 문구 포함
+
+### 확인
+- Python JSON 구문·필드 검사 통과
+- Godot 4.8 실행 중 `FileAccess` + `JSON.parse_string("res://data/stages.json")` 파싱 성공, 필드 값 정상
+- Phase 1 게이트 충족: 헤드리스 테스트 `passed=5 failed=0` + Godot 4.8 실행 + `data/stages.json` 존재
+
 ## v0.1.4 — 2026-12-15 (Phase 1 Step 1.3 — 헤드리스 자동 테스트)
 
 ### 추가

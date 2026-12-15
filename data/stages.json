@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "lanterns": [
+    {
+      "id": "lantern-1",
+      "title": "첫 등불 — 반의 얼굴들",
+      "teach": "1/2 = 2/4 = 3/6",
+      "cols": 7,
+      "rows": 7,
+      "moves": 16,
+      "goal_energy": 8,
+      "seed": 101,
+      "tiles": [
+        {
+          "num": 1,
+          "den": 2,
+          "weight": 4
+        },
+        {
+          "num": 2,
+          "den": 4,
+          "weight": 4
+        },
+        {
+          "num": 3,
+          "den": 6,
+          "weight": 4
+        },
+        {
+          "num": 1,
+          "den": 4,
+          "weight": 3
+        },
+        {
+          "num": 2,
+          "den": 8,
+          "weight": 2
+        },
+        {
+          "num": 3,
+          "den": 4,
+          "weight": 3
+        },
+        {
+          "num": 6,
+          "den": 8,
+          "weight": 2
+        }
+      ],
+      "fail_hint": "3/4 = 6/8처럼 분모가 달라도 크기가 같은 분수를 이어 보세요."
+    }
+  ]
+}
