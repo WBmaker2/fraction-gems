@@ -4,6 +4,7 @@ extends Node2D
 @export var width: int = 8
 @export var height: int = 8
 @export var offset: int = 68
+@export var start_lantern_id: String = "lantern-1"
 
 @export_subgroup("Scenes")
 @export var tile_scene: PackedScene 
@@ -42,6 +43,10 @@ var score: int = 0
 var energy: int = 0
 var is_game_over: bool = false
 var shuffle_count: int = 0
+var current_stage: Dictionary = {}
+var current_tiles: Array = []
+var current_seed: int = START_SEED
+var fail_hint: String = ""
 
 # Phase 2.2 임시 더미 분수 4종 (x = 분자, y = 분모). Phase 2.3/3.3에서 스테이지 타일 풀로 교체
 const FRACTION_POOL := [
@@ -56,28 +61,42 @@ const FRACTION_POOL := [
 func _ready():
 	
 	set_cursor(open_hand_cursor)
-	
 	randomize()
-	
-	moves_left = START_MOVES
-	goal_energy = GOAL_ENERGY
+	restart_button.pressed.connect(_restart_game)
+	get_viewport().size_changed.connect(center_grid_on_screen)
+	_apply_stage(StageData.load_lantern(start_lantern_id))
+
+# Phase 3.3: 등불 데이터로 보드 크기·이동·목표·타일 풀·실패 힌트를 적용
+func load_stage(lantern_id: String) -> void:
+	_apply_stage(StageData.load_lantern(lantern_id))
+
+func _apply_stage(stage: Dictionary) -> void:
+	current_stage = stage
+	start_lantern_id = str(stage.get("id", "lantern-1"))
+	width = int(stage.get("cols", width))
+	height = int(stage.get("rows", height))
+	moves_left = int(stage.get("moves", START_MOVES))
+	goal_energy = int(stage.get("goal_energy", GOAL_ENERGY))
+	current_seed = int(stage.get("seed", START_SEED))
+	current_tiles = stage.get("tiles", [])
+	fail_hint = str(stage.get("fail_hint", ""))
 	score = 0
 	energy = 0
 	is_game_over = false
 	shuffle_count = 0
+	first_touch = Vector2i(-1, -1)
+	combo_count = 0
 	result_label.visible = false
 	result_backdrop.visible = false
 	feedback_label.text = ""
 	_update_hud()
-	restart_button.pressed.connect(_restart_game)
-	
-	setup_grid_array() 
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
+	center_grid_on_screen()
+	setup_grid_array()
 	is_swapping = true
 	process_board_state(false)
-	
-	center_grid_on_screen() 
-	
-	get_viewport().size_changed.connect(center_grid_on_screen)
 
 # Centers the board on-screen, the above conection ensures the board is centered after resizing the window
 
@@ -96,7 +115,7 @@ func setup_grid_array():
 		grid[x].fill(null)
 	
 	# 초기 3연속 없음 + 유효 이동 존재 보장 (MatchRules.generate_board)
-	var initial_board = _generate_fraction_board(START_SEED)
+	var initial_board = _generate_fraction_board(current_seed)
 	
 	for x in width:
 		for y in height:
@@ -113,7 +132,7 @@ func spawn_at(x, y, p_num: int = -1, p_den: int = -1):
 	if p_num > 0 and p_den > 0:
 		created_piece.setup_fraction(p_num, p_den)
 	else:
-		var fraction: Vector2i = FRACTION_POOL[randi_range(0, FRACTION_POOL.size() - 1)]
+		var fraction: Vector2i = _pick_stage_tile()
 		created_piece.setup_fraction(fraction.x, fraction.y)
 	
 	container.add_child(created_piece) 
@@ -308,11 +327,29 @@ func _show_result(is_win: bool) -> void:
 func _restart_game() -> void:
 	get_tree().reload_current_scene()
 
+# Phase 3.3: 현재 등불의 타일 풀과 가중치로 보충 타일을 뽑는다 (풀이 비면 임시 풀 사용)
+func _pick_stage_tile() -> Vector2i:
+	if current_tiles.is_empty():
+		return FRACTION_POOL[randi_range(0, FRACTION_POOL.size() - 1)]
+	var total := 0.0
+	for t in current_tiles:
+		total += float(t.get("weight", 1))
+	var r := randf() * total
+	var acc := 0.0
+	for t in current_tiles:
+		acc += float(t.get("weight", 1))
+		if r <= acc:
+			return Vector2i(int(t.num), int(t.den))
+	var last = current_tiles[current_tiles.size() - 1]
+	return Vector2i(int(last.num), int(last.den))
+
 # Phase 2.6: 막힌 보드(유효 이동 0)일 때 이동 수 차감 없이 자동 셔플
 func _generate_fraction_board(seed_base: int) -> Array:
-	var tiles := []
-	for f in FRACTION_POOL:
-		tiles.append({"num": f.x, "den": f.y, "weight": 1})
+	var tiles: Array = current_tiles
+	if tiles.is_empty():
+		tiles = []
+		for f in FRACTION_POOL:
+			tiles.append({"num": f.x, "den": f.y, "weight": 1})
 	for attempt in 10:
 		var board = MatchRules.generate_board(width, height, tiles, seed_base + attempt * 101)
 		if not board.is_empty():
@@ -321,7 +358,7 @@ func _generate_fraction_board(seed_base: int) -> Array:
 
 func _shuffle_board() -> void:
 	shuffle_count += 1
-	var new_board = _generate_fraction_board(START_SEED + shuffle_count * 7919)
+	var new_board = _generate_fraction_board(current_seed + shuffle_count * 7919)
 	if new_board.is_empty():
 		push_warning("자동 셔플 실패: 유효한 보드를 만들지 못했습니다.")
 		return
