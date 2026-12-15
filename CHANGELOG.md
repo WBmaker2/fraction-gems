@@ -1,5 +1,20 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.1.8 — 2026-12-15 (Phase 2 Step 2.3 — 매치 규칙 순수 함수와 테스트)
+
+### 추가
+- `scripts/match_rules.gd` (`class_name MatchRules`): 보드 UI와 분리된 순수 함수
+  - `find_match_groups(board)`: `Frac.eq`로 가로·세로 3+ 연속 탐지, 중복 제거 후 4방향 연결 요소 그룹 반환
+  - `score_groups(groups, board, chain)`: 같은 분모만 → energy 0, 분모 2종 이상 → 타일 수만큼 에너지, 3종 이상 → +2 보너스, 점수 = 타일 수×10×연쇄 + 혼합 보너스 20
+  - `find_valid_moves(board)`: 입력 보드를 바꾸지 않고 스왑 시 매치가 생기는 인접 쌍 반환
+  - `generate_board(cols, rows, tiles, seed)`: 시드 고정 가중 랜덤, 초기 3연속 없음 + 유효 이동 존재 보장
+- `tests/test_match_rules.gd`: 매치 탐지(가로 3·세로 3·4연속·L자 교차·비동치·두 그룹), 점수·에너지(같은 분모·두 분모 혼합·삼색 3개·삼색 4개·연쇄 ×2), 유효 이동, 200개 시드 보드 불변식 검사 21개
+
+### 확인
+- `test_match_rules.gd`: `passed=21 failed=0`, 종료 코드 0
+- `test_fraction.gd`: `passed=5 failed=0` 유지
+- **규칙 메모:** `1/2, 2/4, 3/6`은 분모가 3종(2·4·6)이라 삼색 등치 보너스 +2가 적용되어 에너지 5가 맞음. 구현 계획 예시의 energy 3은 두 분모 혼합(`1/2, 2/4, 1/2`)으로 검증하고, 삼색 3개/4개 케이스를 별도로 검증함
+
 ## v0.1.7 — 2026-12-15 (Phase 2 Step 2.2 — 분수 타일 4종 그레이박스)
 
 ### 변경
