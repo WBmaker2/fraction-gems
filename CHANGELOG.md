@@ -1,5 +1,18 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.1.3 — 2026-12-15 (Phase 1 Step 1.2 — 분수 비교 함수)
+
+### 추가
+- `scripts/frac.gd` (`class_name Frac`): 보드 UI와 분리된 순수 함수
+  - `gcd(a, b)`: 정수 최대공약수 (0이 들어오면 1)
+  - `eq(a_num, a_den, b_num, b_den)`: 정수 교차곱으로 분수 값 비교 (부동소수 미사용)
+  - `family_key(num, den)`: 기약분수 키 (등치 가족 ID)
+  - `label(num, den)`: 화면·로그용 분수 표기
+
+### 확인
+- Godot 실행 중 `Frac.eq`, `Frac.family_key`, `Frac.label`, `Frac.gcd` 호출 결과 정상
+- `scripts/frac.gd` 파싱 진단 오류 없음
+
 ## v0.1.2 — 2026-12-15 (Phase 1 Step 1.1 — 프로젝트 초기화)
 
 ### 추가
