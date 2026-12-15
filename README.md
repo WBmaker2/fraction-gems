@@ -1,7 +1,7 @@
 # 분수 젬 마스터 (Fraction Gems)
 
 > 별빛 등대를 되살리는 **등치분수 매치-3 퍼즐** — Godot 4.8 · GDScript · 웹(Compatibility) · 한국어
-> **현재 상태:** 설계 문서·구현 계획 완료 + **Phase 0 워밍업 완료** (`match3-lab`, 2026-12-15). 다음은 **Phase 1 Step 1.1**부터 `fraction-gems` 본 프로젝트 구현을 시작합니다.
+> **현재 상태:** Phase 0 워밍업 완료(`match3-lab`) + **Phase 1 Step 1.1 프로젝트 초기화 완료** (2026-12-15). 다음은 Step 1.2 `scripts/frac.gd` 분수 비교 함수입니다.
 
 ---
 

@@ -1,5 +1,19 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.1.2 — 2026-12-15 (Phase 1 Step 1.1 — 프로젝트 초기화)
+
+### 추가
+- `fraction-gems/`를 Godot 4.8 프로젝트로 초기화 (`GL Compatibility`, 기준 해상도 1280×720, stretch `canvas_items` + `expand`, 앱 이름 `분수 젬 마스터`)
+- Kenney Starter Kit Match-3 기반 장면·스크립트·사운드·스프라이트·라이선스 복사
+- `.gitignore`에 Godot 캐시·`build/`·`_editor.log`·`.DS_Store` 제외 항목 추가
+- Godot AI 작업 연결용 애드온과 실행 도우미 등록 (게임용 자동 로드는 템플릿 기본 `Audio`만 유지)
+- Git 저장소 초기화: 첫 커밋 `docs: 설계 문서`, 두 번째 커밋 `chore: Phase 1.1 Godot 프로젝트 초기화`
+
+### 확인
+- Godot 4.8 GL Compatibility에서 열리고 F5로 8×8 템플릿 보드가 표시됨
+- 스왑→3매치가 실제로 동작하고 오류 없음
+- Phase 0의 에셋 자동 로드(Spark·GodotxLabelUp·Juice·Trail·PulseLiteUI)는 아직 포함하지 않음
+
 ## v0.1.1 — 2026-12-15 (Phase 0 워밍업 완료)
 
 ### 완료
