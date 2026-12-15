@@ -307,7 +307,7 @@ static func generate_board(cols: int, rows: int, tiles: Array, rng_seed: int) ->
 | 구현 계획·플레이테스트 스크립트 문서 | ☑ 완료 (2026-12-15) |
 | Phase 0 워밍업 | ☑ 완료 (2026-12-15 · 연습 프로젝트 `match3-lab`, 웹 빌드까지 확인) |
 | Phase 1 규칙·테스트 | ☑ 완료 (2026-12-15 · Godot 4.8 프로젝트 초기화, `scripts/frac.gd`, 헤드리스 테스트 `passed=5 failed=0`, `data/stages.json` 등불 1 데이터 Godot 파싱 확인) |
-| Phase 2 그레이박스 | ☐ |
+| Phase 2 그레이박스 | ◐ 진행 중 — Step 2.1 완료 (2026-12-15 · `docs/template-anatomy.md`에 Main 구조·타일 표현·스왑·매치·낙하·보충 함수 위치와 개조 지점 정리) |
 | Phase 3 학습 규칙·등불 6개·세이브 | ☐ |
 | Phase 4 손맛·프레젠테이션 | ☐ |
 | Phase 5 프레임·접근성·대화 | ☐ |

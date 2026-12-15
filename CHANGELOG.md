@@ -1,5 +1,19 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.1.6 — 2026-12-15 (Phase 2 Step 2.1 — 템플릿 해부)
+
+### 문서
+- `docs/template-anatomy.md` 추가
+  - `scenes/main.tscn` 노드 구조(Main / Background / Board)와 export·상태 변수 정리
+  - `scenes/tile.tscn`·`scripts/tile.gd`의 타일 표현(`type: String`, `grid_position`, `tile_pressed`, `move_to`)
+  - 입력 → 스왑 흐름 함수 위치와 줄 번호 (`_on_tile_pressed`, `_input`, `calculate_swipe`, `handle_swap_logic`, `swap_pieces`)
+  - 매치 탐지(`find_matches` 147줄), 제거·연쇄(`process_board_state` 165줄), 낙하(`collapse_columns` 193줄), 보충(`refill_board` 207줄), 초기 채우기(`setup_grid_array` 51줄·`spawn_at` 67줄)
+  - Phase 2.2~2.6 개조 지도와 헷갈리기 쉬운 점(`grid[x][y]` 순서, 그룹 정보 없음, 시드·점수·승패 미구현 등)
+
+### 확인
+- `godot-ai` MCP로 현재 장면 계층·스크립트 심볼·장면 파일을 다시 읽어 줄 번호와 구조 확인
+- 게임 코드 변경 없음 (문서 단계)
+
 ## v0.1.5 — 2026-12-15 (Phase 1 Step 1.4 — 스테이지 데이터 뼈대, Phase 1 완료)
 
 ### 추가
