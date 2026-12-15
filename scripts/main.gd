@@ -17,6 +17,17 @@ extends Node2D
 @export var closed_hand_cursor: Texture2D
 
 @onready var container = $Board
+@onready var moves_label: Label = $UI/MovesLabel
+@onready var energy_label: Label = $UI/EnergyLabel
+@onready var score_label: Label = $UI/ScoreLabel
+@onready var result_label: Label = $UI/ResultLabel
+@onready var result_backdrop: ColorRect = $UI/ResultBackdrop
+@onready var restart_button: Button = $UI/RestartButton
+
+# Phase 2.5 그레이박스 목표 (등불 1 기준). Phase 3에서 stages.json 로더로 교체
+const START_MOVES := 16
+const GOAL_ENERGY := 8
+const START_SEED := 101
 
 # State
 
@@ -24,6 +35,11 @@ var grid = []
 var first_touch = Vector2i(-1, -1)
 var is_swapping = false
 var combo_count: int = 0
+var moves_left: int = START_MOVES
+var goal_energy: int = GOAL_ENERGY
+var score: int = 0
+var energy: int = 0
+var is_game_over: bool = false
 
 # Phase 2.2 임시 더미 분수 4종 (x = 분자, y = 분모). Phase 2.3/3.3에서 스테이지 타일 풀로 교체
 const FRACTION_POOL := [
@@ -41,8 +57,19 @@ func _ready():
 	
 	randomize()
 	
+	moves_left = START_MOVES
+	goal_energy = GOAL_ENERGY
+	score = 0
+	energy = 0
+	is_game_over = false
+	result_label.visible = false
+	result_backdrop.visible = false
+	_update_hud()
+	restart_button.pressed.connect(_restart_game)
+	
 	setup_grid_array() 
-	process_board_state()
+	is_swapping = true
+	process_board_state(false)
 	
 	center_grid_on_screen() 
 	
@@ -63,20 +90,30 @@ func setup_grid_array():
 		grid.append([])
 		grid[x].resize(height)
 		grid[x].fill(null)
-		
-	# Spawn initial pieces
+	
+	# 초기 3연속 없음 + 유효 이동 존재 보장 (MatchRules.generate_board)
+	var tiles := []
+	for f in FRACTION_POOL:
+		tiles.append({"num": f.x, "den": f.y, "weight": 1})
+	var initial_board = MatchRules.generate_board(width, height, tiles, START_SEED)
 	
 	for x in width:
 		for y in height:
-			spawn_at(x, y)
+			if initial_board.is_empty():
+				spawn_at(x, y)
+			else:
+				spawn_at(x, y, int(initial_board[x][y].num), int(initial_board[x][y].den))
 
 # Spawn a new tile at a certain grid position
 
-func spawn_at(x, y):
+func spawn_at(x, y, p_num: int = -1, p_den: int = -1):
 	
 	var created_piece = tile_scene.instantiate() 
-	var fraction: Vector2i = FRACTION_POOL[randi_range(0, FRACTION_POOL.size() - 1)]
-	created_piece.setup_fraction(fraction.x, fraction.y)
+	if p_num > 0 and p_den > 0:
+		created_piece.setup_fraction(p_num, p_den)
+	else:
+		var fraction: Vector2i = FRACTION_POOL[randi_range(0, FRACTION_POOL.size() - 1)]
+		created_piece.setup_fraction(fraction.x, fraction.y)
 	
 	container.add_child(created_piece) 
 	
@@ -90,14 +127,20 @@ func spawn_at(x, y):
 
 func _on_tile_pressed(grid_position: Vector2i):
 	
-	if not is_swapping:
+	if not is_swapping and not is_game_over:
 		first_touch = grid_position
 		set_cursor(closed_hand_cursor)
 
 func _input(event):
 	
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+		_restart_game()
+		return
+	
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			if is_game_over:
+				return
 			if first_touch != Vector2i(-1, -1):
 				var local_mouse_pos = container.get_local_mouse_position()
 				calculate_swipe(local_mouse_pos)
@@ -124,13 +167,17 @@ func calculate_swipe(final_pos: Vector2):
 
 func handle_swap_logic(pos_a: Vector2i, pos_b: Vector2i):
 	
+	if is_swapping or is_game_over:
+		return
 	is_swapping = true
 	swap_pieces(pos_a, pos_b)
 	
 	await get_tree().create_timer(0.3).timeout
 	
 	if not MatchRules.find_match_groups(grid).is_empty():
-		process_board_state()
+		moves_left -= 1
+		_update_hud()
+		await process_board_state(true)
 	else:
 		swap_pieces(pos_a, pos_b)
 		Audio.play("res://sounds/tile-swap.ogg", false, 2, 0.3)
@@ -165,7 +212,7 @@ func swap_pieces(a: Vector2i, b: Vector2i):
 		piece_a.move_to(grid_to_pixel(b.x, b.y), false)
 		piece_b.move_to(grid_to_pixel(a.x, a.y), false)
 
-func process_board_state():
+func process_board_state(award_progress: bool = true):
 	
 	combo_count = 0 
 	var groups = MatchRules.find_match_groups(grid)
@@ -173,8 +220,12 @@ func process_board_state():
 	while groups.size() > 0:
 		combo_count += 1
 		Audio.play("res://sounds/tile-match.ogg", true, 1.0 + (combo_count * 0.1))
-		var result = MatchRules.score_groups(groups, grid, combo_count)
-		print("combo=%d groups=%d energy=%d bonus=%d score=%d mixed=%d same_only=%d" % [combo_count, groups.size(), result.energy, result.bonus, result.score, result.mixed_groups, result.same_only_groups])
+		if award_progress:
+			var result = MatchRules.score_groups(groups, grid, combo_count)
+			score += int(result.score)
+			energy += int(result.energy)
+			_update_hud()
+			print("combo=%d groups=%d energy=+%d bonus=%d score=+%d mixed=%d same_only=%d | total energy=%d/%d score=%d moves=%d" % [combo_count, groups.size(), result.energy, result.bonus, result.score, result.mixed_groups, result.same_only_groups, energy, goal_energy, score, moves_left])
 		
 		for group in groups:
 			for pos in group:
@@ -198,7 +249,34 @@ func process_board_state():
 		
 		groups = MatchRules.find_match_groups(grid)
 	
+	if award_progress:
+		_check_end_state()
 	is_swapping = false
+
+func _update_hud() -> void:
+	moves_label.text = "이동 %d" % moves_left
+	energy_label.text = "등불 에너지 %d / %d" % [energy, goal_energy]
+	score_label.text = "점수 %d" % score
+
+func _check_end_state() -> void:
+	if energy >= goal_energy:
+		_show_result(true)
+	elif moves_left <= 0:
+		_show_result(false)
+
+func _show_result(is_win: bool) -> void:
+	is_game_over = true
+	first_touch = Vector2i(-1, -1)
+	set_cursor(open_hand_cursor)
+	if is_win:
+		result_label.text = "승리! 등불 에너지 %d / %d · 점수 %d\nR 또는 '다시 시작'으로 한 판 더" % [energy, goal_energy, score]
+	else:
+		result_label.text = "패배 — 등불 에너지 %d 부족 (%d / %d) · 점수 %d\nR 또는 '다시 시작'으로 다시 도전" % [goal_energy - energy, energy, goal_energy, score]
+	result_label.visible = true
+	result_backdrop.visible = true
+
+func _restart_game() -> void:
+	get_tree().reload_current_scene()
 
 func collapse_columns():
 	

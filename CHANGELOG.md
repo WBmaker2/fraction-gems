@@ -1,5 +1,25 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.1.10 — 2026-12-15 (Phase 2 Step 2.5 — 이동 수·점수·에너지·승패·재시작)
+
+### 추가
+- `Main/UI` HUD: `MovesLabel`(이동 16), `EnergyLabel`(등불 에너지 0 / 8), `ScoreLabel`(점수 0), `RestartButton`(다시 시작 (R)), `ResultLabel` + `ResultBackdrop`(승리/패배 결과)
+- 게임 상태: `moves_left`, `goal_energy`, `score`, `energy`, `is_game_over` (`START_MOVES = 16`, `GOAL_ENERGY = 8`)
+- 유효 스왑 시 이동 수 -1, 해소 물결마다 `MatchRules.score_groups()`의 점수·에너지 누적 및 HUD 갱신
+- 해소 종료 후 승리(`energy >= goal_energy`) / 패배(`moves_left <= 0`이고 에너지 부족) 판정과 결과 문구 표시
+- 무효 스왑은 이동 수 미차감 유지
+- `R` 키와 `다시 시작` 버튼으로 `reload_current_scene()` 즉시 재시작
+- `setup_grid_array()`가 `MatchRules.generate_board(..., seed 101)`로 초기 3연속 없음·유효 이동 존재 보장 보드를 생성 (초기 정리 중 점수 미지급·입력 잠금)
+
+### 확인
+- 초기 보드: 매치 그룹 0개, 유효 이동 48개, HUD `이동 16 / 등불 에너지 0 / 8 / 점수 0`
+- 무효 스왑 후 이동 16 유지
+- `1/2, 2/4, 1/2` 유효 스왑 후 이동 15, 에너지 3/8, 점수 50
+- 승리 조건: `승리! 등불 에너지 8 / 8 · 점수 100`, 결과 배경 표시
+- 패배 조건: `패배 — 등불 에너지 5 부족 (3 / 8) · 점수 50`, 결과 배경 표시
+- `R` 키·버튼 신호 재시작: 새 장면 인스턴스, 이동 16·에너지 0·점수 0·결과 숨김
+- `test_fraction` 5/5, `test_match_rules` 21/21 통과, 오류 없음
+
 ## v0.1.9 — 2026-12-15 (Phase 2 Step 2.4 — 새 매치 규칙을 스왑·해소 루프에 연결)
 
 ### 변경
