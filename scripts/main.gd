@@ -22,6 +22,7 @@ extends Node2D
 @onready var score_label: Label = $UI/ScoreLabel
 @onready var result_label: Label = $UI/ResultLabel
 @onready var result_backdrop: ColorRect = $UI/ResultBackdrop
+@onready var feedback_label: Label = $UI/FeedbackLabel
 @onready var restart_button: Button = $UI/RestartButton
 
 # Phase 2.5 그레이박스 목표 (등불 1 기준). Phase 3에서 stages.json 로더로 교체
@@ -66,6 +67,7 @@ func _ready():
 	shuffle_count = 0
 	result_label.visible = false
 	result_backdrop.visible = false
+	feedback_label.text = ""
 	_update_hud()
 	restart_button.pressed.connect(_restart_game)
 	
@@ -181,6 +183,7 @@ func handle_swap_logic(pos_a: Vector2i, pos_b: Vector2i):
 	if is_swapping or is_game_over:
 		return
 	is_swapping = true
+	feedback_label.text = ""
 	swap_pieces(pos_a, pos_b)
 	
 	await get_tree().create_timer(0.3).timeout
@@ -236,6 +239,18 @@ func process_board_state(award_progress: bool = true):
 			score += int(result.score)
 			energy += int(result.energy)
 			_update_hud()
+			if result.mixed_groups == 0 and result.same_only_groups > 0:
+				feedback_label.text = "에너지 0 · 점수만"
+				feedback_label.add_theme_color_override("font_color", Color("64748b"))
+				print("에너지 0 · 점수만 | 같은 분모 라인 %d개, 점수 +%d" % [result.same_only_groups, result.score])
+			else:
+				if result.bonus > 0:
+					feedback_label.text = "등치 에너지 +%d · 삼색 등치 보너스 +2!" % result.energy
+				else:
+					feedback_label.text = "등치 에너지 +%d" % result.energy
+				if result.same_only_groups > 0:
+					feedback_label.text += " (같은 분모 라인은 에너지 0)"
+				feedback_label.add_theme_color_override("font_color", Color("1f7a5c"))
 			print("combo=%d groups=%d energy=+%d bonus=%d score=+%d mixed=%d same_only=%d | total energy=%d/%d score=%d moves=%d" % [combo_count, groups.size(), result.energy, result.bonus, result.score, result.mixed_groups, result.same_only_groups, energy, goal_energy, score, moves_left])
 		
 		for group in groups:

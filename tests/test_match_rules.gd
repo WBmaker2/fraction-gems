@@ -93,6 +93,15 @@ func _init() -> void:
 	var s_chain = MatchRules.score_groups(MatchRules.find_match_groups(b_mix), b_mix, 2)
 	check(s_chain.energy == 3 and s_chain.score == 80, "연쇄 ×2 → 에너지는 그대로 3, 점수만 80")
 
+	# 한 물결에 같은 분모 그룹 + 혼합 그룹이 함께 있을 때
+	var b_both := board_from_rows([
+		[tile(1, 4), tile(1, 4), tile(1, 4), tile(3, 4)],
+		[tile(3, 4), tile(1, 4), tile(3, 4), tile(1, 4)],
+		[tile(3, 4), tile(1, 2), tile(2, 4), tile(1, 2)],
+	])
+	var s_both = MatchRules.score_groups(MatchRules.find_match_groups(b_both), b_both, 1)
+	check(s_both.energy == 3 and s_both.mixed_groups == 1 and s_both.same_only_groups == 1 and s_both.score == 80, "같은 분모 + 혼합 그룹 동시 → energy 3, mixed 1, same_only 1, score 80")
+
 	# 3) find_valid_moves: 스왑해야만 매치가 생기는 보드
 	var x2 := tile(1, 2)
 	var w := tile(1, 3)
