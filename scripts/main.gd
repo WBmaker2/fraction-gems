@@ -25,6 +25,7 @@ extends Node2D
 @onready var result_backdrop: ColorRect = $UI/ResultBackdrop
 @onready var feedback_label: Label = $UI/FeedbackLabel
 @onready var restart_button: Button = $UI/RestartButton
+@onready var map_button: Button = $UI/MapButton
 
 # Phase 2.5 그레이박스 목표 (등불 1 기준). Phase 3에서 stages.json 로더로 교체
 const START_MOVES := 16
@@ -63,8 +64,12 @@ func _ready():
 	set_cursor(open_hand_cursor)
 	randomize()
 	restart_button.pressed.connect(_restart_game)
+	map_button.pressed.connect(_go_to_map)
 	get_viewport().size_changed.connect(center_grid_on_screen)
-	_apply_stage(StageData.load_lantern(start_lantern_id))
+	var lantern_id := SaveGame.selected_lantern_id
+	if lantern_id.is_empty():
+		lantern_id = start_lantern_id
+	_apply_stage(StageData.load_lantern(lantern_id))
 
 # Phase 3.3: 등불 데이터로 보드 크기·이동·목표·타일 풀·실패 힌트를 적용
 func load_stage(lantern_id: String) -> void:
@@ -317,8 +322,13 @@ func _show_result(is_win: bool) -> void:
 		_set_tile_selected(first_touch, false)
 	first_touch = Vector2i(-1, -1)
 	set_cursor(open_hand_cursor)
+	feedback_label.text = ""
 	if is_win:
-		result_label.text = "승리! 등불 에너지 %d / %d · 점수 %d\nR 또는 '다시 시작'으로 한 판 더" % [energy, goal_energy, score]
+		var stars := MatchRules.stars_for(energy, goal_energy, moves_left)
+		var stage_id := str(current_stage.get("id", start_lantern_id))
+		SaveGame.record_clear(stage_id, stars, score, moves_left)
+		var star_text := "★".repeat(stars) + "☆".repeat(3 - stars)
+		result_label.text = "승리! %s\n등불 에너지 %d / %d · 점수 %d · 남은 이동 %d\nR: 다시 하기 · 왼쪽 아래 '등불 지도'로 다음 등불" % [star_text, energy, goal_energy, score, moves_left]
 	else:
 		result_label.text = "패배 — 등불 에너지 %d 부족 (%d / %d) · 점수 %d\nR 또는 '다시 시작'으로 다시 도전" % [goal_energy - energy, energy, goal_energy, score]
 	result_label.visible = true
@@ -326,6 +336,9 @@ func _show_result(is_win: bool) -> void:
 
 func _restart_game() -> void:
 	get_tree().reload_current_scene()
+
+func _go_to_map() -> void:
+	get_tree().change_scene_to_file("res://scenes/lantern_map.tscn")
 
 # Phase 3.3: 현재 등불의 타일 풀과 가중치로 보충 타일을 뽑는다 (풀이 비면 임시 풀 사용)
 func _pick_stage_tile() -> Vector2i:

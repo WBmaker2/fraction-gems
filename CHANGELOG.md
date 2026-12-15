@@ -1,5 +1,28 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.2.4 — 2026-12-16 (Phase 3 Step 3.4 — 등불 지도·해금·별·최고 점수)
+
+### 추가
+- `scenes/lantern_map.tscn` + `scripts/lantern_map.gd`
+  - 6개 등불 카드(3×2): 제목, 보드·이동·목표, 별 1~3, 최고 점수, 도전 버튼
+  - 해금 등불만 `도전하기`/`다시 도전` 활성화, 잠긴 등불은 `잠금` 비활성화 + 안내 문구
+  - 진행 표시 `밝힌 등불 N / 6`, 카드 선택 시 `SaveGame.selected_lantern_id` 저장 후 `main.tscn` 이동
+- `scripts/save_game.gd` (자동 로드 `SaveGame`) — 현재는 세션 메모리
+  - `unlocked_lantern`, `lanterns` 기록(`cleared`, `stars`, `best_score`, `best_moves_left`), `selected_lantern_id`
+  - `record_clear()`: 별·최고 점수 갱신 및 다음 등불 해금(최대 6)
+- `scripts/main.gd`
+  - 시작 시 `SaveGame.selected_lantern_id` 우선 사용(없으면 `start_lantern_id`)
+  - `Main/UI/MapButton`(등불 지도) 추가, `_go_to_map()`로 지도 이동
+  - 승리 시 `MatchRules.stars_for()`로 별 계산, `SaveGame.record_clear()` 기록, 결과 문구에 별·남은 이동 표시
+- `scripts/match_rules.gd`: `stars_for(energy, goal, moves_left)` 추가 및 테스트 6개 추가
+- `project.godot`: 메인 장면 `res://scenes/lantern_map.tscn`, `SaveGame` 자동 로드 등록
+
+### 확인
+- 첫 실행: 등불 1만 활성화, 등불 2~6 잠금
+- 등불 1 승리(★★★, 점수 930) 후: `unlocked_lantern=2`, 지도에 등불 1 `★★★·최고 점수 930점·다시 도전`, 등불 2 `도전하기` 활성화, 등불 3~6 잠금
+- 등불 2 선택 시 7×7·이동 18·목표 12로 시작
+- `test_match_rules` 28/28, `test_fraction` 5/5 통과
+
 ## v0.2.3 — 2026-12-16 (Phase 3 Step 3.3 — stage_data 로더 + 등불 1~6)
 
 ### 추가

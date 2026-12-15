@@ -244,6 +244,16 @@ static func _creates_initial_match(board: Array, x: int, y: int, cand: Dictionar
 			return true
 	return false
 
+# 별 1~3개: 목표 달성 1★ / 남은 이동 2+ 또는 목표+4 2★ / 남은 이동 4+ 또는 목표+8 3★
+static func stars_for(energy: int, goal: int, moves_left: int) -> int:
+	if energy < goal:
+		return 0
+	if moves_left >= 4 or energy >= goal + 8:
+		return 3
+	if moves_left >= 2 or energy >= goal + 4:
+		return 2
+	return 1
+
 static func _weighted_pick(pool: Array, total_weight: float, rng: RandomNumberGenerator) -> Dictionary:
 	var r := rng.randf() * total_weight
 	var acc := 0.0

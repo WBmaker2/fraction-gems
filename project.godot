@@ -13,7 +13,7 @@ config_version=5
 config/name="분수 젬 마스터"
 config/description="별빛 등대를 되살리는 등치분수 매치-3 퍼즐"
 config/tags=PackedStringArray("educational", "math", "match3", "puzzle")
-run/main_scene="uid://b8cjd5xlk3m1p"
+run/main_scene="res://scenes/lantern_map.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0.10588235, 0.12156863, 0.23137255, 1)
 boot_splash/image="uid://dfelygr7jpcpe"
@@ -23,6 +23,7 @@ config/icon="uid://bk67gaj8ly6sy"
 
 Audio="*res://scripts/audio.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+SaveGame="*res://scripts/save_game.gd"
 
 [display]
 

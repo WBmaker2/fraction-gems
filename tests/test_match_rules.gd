@@ -140,5 +140,13 @@ func _init() -> void:
 	check(no_initial_match == 200, "generate_board 200시드: 초기 3연속 없음")
 	check(has_valid == 200, "generate_board 200시드: find_valid_moves 비어 있지 않음")
 
+	# 5) stars_for 경계값
+	check(MatchRules.stars_for(7, 8, 10) == 0, "stars_for: 목표 미달 → 0★")
+	check(MatchRules.stars_for(8, 8, 1) == 1, "stars_for: 막 달성, 남은 이동 1 → 1★")
+	check(MatchRules.stars_for(8, 8, 2) == 2, "stars_for: 남은 이동 2 → 2★")
+	check(MatchRules.stars_for(12, 8, 1) == 2, "stars_for: 목표+4, 남은 이동 1 → 2★")
+	check(MatchRules.stars_for(8, 8, 4) == 3, "stars_for: 남은 이동 4 → 3★")
+	check(MatchRules.stars_for(16, 8, 1) == 3, "stars_for: 목표+8, 남은 이동 1 → 3★")
+
 	print("passed=%d failed=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

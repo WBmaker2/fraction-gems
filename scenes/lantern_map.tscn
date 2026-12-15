@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://clsenkrh78dt8"]
+
+[ext_resource type="Script" uid="uid://cp0bl66hhjv20" path="res://scripts/lantern_map.gd" id="1_pmwrk"]
+
+[node name="LanternMap" type="Control" unique_id=1426650112]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_pmwrk")
