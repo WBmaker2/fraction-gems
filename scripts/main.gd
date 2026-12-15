@@ -26,11 +26,14 @@ extends Node2D
 @onready var feedback_label: Label = $UI/FeedbackLabel
 @onready var restart_button: Button = $UI/RestartButton
 @onready var map_button: Button = $UI/MapButton
+@onready var hint_button: Button = $UI/HintButton
 
 # Phase 2.5 그레이박스 목표 (등불 1 기준). Phase 3에서 stages.json 로더로 교체
 const START_MOVES := 16
 const GOAL_ENERGY := 8
 const START_SEED := 101
+const HINT_IDLE_SECONDS := 7.0
+const HINT_FLASH_SECONDS := 0.8
 
 # State
 
@@ -48,6 +51,9 @@ var current_stage: Dictionary = {}
 var current_tiles: Array = []
 var current_seed: int = START_SEED
 var fail_hint: String = ""
+var hints_used: int = 0
+var invalid_streak: int = 0
+var idle_time: float = 0.0
 
 # Phase 2.2 임시 더미 분수 4종 (x = 분자, y = 분모). Phase 2.3/3.3에서 스테이지 타일 풀로 교체
 const FRACTION_POOL := [
@@ -65,6 +71,7 @@ func _ready():
 	randomize()
 	restart_button.pressed.connect(_restart_game)
 	map_button.pressed.connect(_go_to_map)
+	hint_button.pressed.connect(_on_hint_button_pressed)
 	get_viewport().size_changed.connect(center_grid_on_screen)
 	var lantern_id := SaveGame.selected_lantern_id
 	if lantern_id.is_empty():
@@ -91,6 +98,9 @@ func _apply_stage(stage: Dictionary) -> void:
 	shuffle_count = 0
 	first_touch = Vector2i(-1, -1)
 	combo_count = 0
+	hints_used = 0
+	invalid_streak = 0
+	idle_time = 0.0
 	result_label.visible = false
 	result_backdrop.visible = false
 	feedback_label.text = ""
@@ -152,6 +162,7 @@ func spawn_at(x, y, p_num: int = -1, p_den: int = -1):
 
 func _on_tile_pressed(grid_position: Vector2i):
 	
+	idle_time = 0.0
 	if not is_swapping and not is_game_over:
 		if first_touch != Vector2i(-1, -1):
 			_set_tile_selected(first_touch, false)
@@ -166,10 +177,23 @@ func _set_tile_selected(pos: Vector2i, selected: bool) -> void:
 	if tile != null and is_instance_valid(tile):
 		tile.set_selected(selected)
 
+func _process(delta: float) -> void:
+	if is_swapping or is_game_over:
+		idle_time = 0.0
+		return
+	idle_time += delta
+	if idle_time >= HINT_IDLE_SECONDS:
+		idle_time = 0.0
+		_show_hint(false)
+
 func _input(event):
 	
+	idle_time = 0.0
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		_restart_game()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_H:
+		_on_hint_button_pressed()
 		return
 	
 	if event is InputEventMouseButton:
@@ -207,12 +231,14 @@ func handle_swap_logic(pos_a: Vector2i, pos_b: Vector2i):
 	if is_swapping or is_game_over:
 		return
 	is_swapping = true
+	idle_time = 0.0
 	feedback_label.text = ""
 	swap_pieces(pos_a, pos_b)
 	
 	await get_tree().create_timer(0.3).timeout
 	
 	if not MatchRules.find_match_groups(grid).is_empty():
+		invalid_streak = 0
 		moves_left -= 1
 		_update_hud()
 		await process_board_state(true)
@@ -222,6 +248,10 @@ func handle_swap_logic(pos_a: Vector2i, pos_b: Vector2i):
 		_shake_tiles(pos_a, pos_b)
 		await get_tree().create_timer(0.3).timeout
 		is_swapping = false
+		invalid_streak += 1
+		if invalid_streak >= 2:
+			invalid_streak = 0
+			_show_hint(true)
 
 # 무효 스왑: 두 타일을 좌우로 흔들어 '안 돼!' 피드백
 func _shake_tiles(pos_a: Vector2i, pos_b: Vector2i) -> void:
@@ -339,6 +369,74 @@ func _restart_game() -> void:
 
 func _go_to_map() -> void:
 	get_tree().change_scene_to_file("res://scenes/lantern_map.tscn")
+
+func _on_hint_button_pressed() -> void:
+	if is_swapping or is_game_over:
+		return
+	idle_time = 0.0
+	_show_hint(false)
+
+func _pick_hint_move() -> Dictionary:
+	var moves: Array = MatchRules.find_valid_moves(grid)
+	if moves.is_empty():
+		return {}
+	var best: Array = moves[0]
+	var best_energy := -1
+	var best_family := ""
+	for m in moves:
+		var trial: Array = MatchRules._copy_board(grid)
+		var a: Vector2i = m[0]
+		var b: Vector2i = m[1]
+		var tmp = trial[a.x][a.y]
+		trial[a.x][a.y] = trial[b.x][b.y]
+		trial[b.x][b.y] = tmp
+		var groups: Array = MatchRules.find_match_groups(trial)
+		var result: Dictionary = MatchRules.score_groups(groups, trial, 1)
+		if int(result.mixed_groups) > 0 and int(result.energy) > best_energy:
+			best = m
+			best_energy = int(result.energy)
+			best_family = _family_from_groups(groups, trial)
+	if best_energy < 0:
+		return {"a": moves[0][0], "b": moves[0][1], "family": "", "mixed": false}
+	return {"a": best[0], "b": best[1], "family": best_family, "mixed": true}
+
+func _family_from_groups(groups: Array, board: Array) -> String:
+	for group in groups:
+		var dens := {}
+		var fam := ""
+		for pos in group:
+			var p: Vector2i = pos
+			var tile = board[p.x][p.y]
+			if tile == null:
+				continue
+			dens[int(tile.den)] = true
+			if fam.is_empty():
+				fam = Frac.family_key(int(tile.num), int(tile.den))
+		if dens.size() >= 2 and not fam.is_empty():
+			return fam
+	return ""
+
+func _show_hint(from_failure: bool) -> void:
+	if is_swapping or is_game_over:
+		return
+	var hint := _pick_hint_move()
+	if hint.is_empty():
+		return
+	var a: Vector2i = hint.a
+	var b: Vector2i = hint.b
+	for pos in [a, b]:
+		var tile = grid[pos.x][pos.y]
+		if tile != null and is_instance_valid(tile):
+			tile.show_hint(HINT_FLASH_SECONDS)
+	hints_used += 1
+	SaveGame.record_hint(str(current_stage.get("id", start_lantern_id)))
+	var family := str(hint.get("family", ""))
+	if from_failure and not family.is_empty():
+		feedback_label.text = "힌트: %s 가족 — 반짝이는 두 보석을 이어 보세요!" % family
+	else:
+		feedback_label.text = "힌트: 반짝이는 두 보석을 바꿔 보세요!"
+	feedback_label.add_theme_color_override("font_color", Color("1f6f9c"))
+	print("hint #%d from_failure=%s pair=%s-%s family=%s" % [hints_used, str(from_failure), str(a), str(b), family])
 
 # Phase 3.3: 현재 등불의 타일 풀과 가중치로 보충 타일을 뽑는다 (풀이 비면 임시 풀 사용)
 func _pick_stage_tile() -> Vector2i:

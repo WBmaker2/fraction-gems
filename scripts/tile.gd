@@ -25,6 +25,8 @@ var den: int = 1
 var grid_position: Vector2i
 var is_selected: bool = false
 var _pulse_t: float = 0.0
+var _hint_time_left: float = 0.0
+var _hint_phase: float = 0.0
 
 func _ready() -> void:
 	$Sprite2D.visible = false
@@ -43,13 +45,27 @@ func set_selected(value: bool) -> void:
 	is_selected = value
 	if is_selected:
 		_pulse_t = 0.0
-	set_process(is_selected)
+	set_process(is_selected or _hint_time_left > 0.0)
+	queue_redraw()
+
+func show_hint(duration: float = 0.8) -> void:
+	_hint_time_left = duration
+	_hint_phase = 0.0
+	set_process(true)
 	queue_redraw()
 
 func _process(delta: float) -> void:
-	if not is_selected:
-		return
-	_pulse_t += delta
+	var active := false
+	if is_selected:
+		_pulse_t += delta
+		active = true
+	if _hint_time_left > 0.0:
+		_hint_time_left = maxf(0.0, _hint_time_left - delta)
+		_hint_phase += delta
+		active = true
+	if not active:
+		_hint_time_left = 0.0
+		set_process(false)
 	queue_redraw()
 
 func _fill_color() -> Color:
@@ -105,6 +121,11 @@ func _draw() -> void:
 		var ring := SELECT_COLOR
 		ring.a = 0.45 + 0.55 * pulse
 		draw_arc(Vector2.ZERO, 68.0, 0.0, TAU, 56, ring, 5.0 + 2.0 * pulse, true)
+	if _hint_time_left > 0.0:
+		var hint_pulse := 0.5 + 0.5 * sin(_hint_phase * 16.0)
+		var hint_ring := Color("7ef0c0")
+		hint_ring.a = 0.35 + 0.65 * hint_pulse
+		draw_arc(Vector2.ZERO, 70.0, 0.0, TAU, 56, hint_ring, 5.0 + 2.5 * hint_pulse, true)
 	_draw_fraction()
 
 func _draw_fraction() -> void:

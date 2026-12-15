@@ -16,10 +16,15 @@ func reset_progress() -> void:
 func get_record(id: String) -> Dictionary:
 	if lanterns.has(id):
 		return (lanterns[id] as Dictionary).duplicate()
-	return {"cleared": false, "stars": 0, "best_score": 0, "best_moves_left": 0}
+	return {"cleared": false, "stars": 0, "best_score": 0, "best_moves_left": 0, "hints_used": 0}
 
 func is_unlocked(index: int) -> bool:
 	return index >= 1 and index <= unlocked_lantern
+
+func record_hint(id: String) -> void:
+	var rec := get_record(id)
+	rec["hints_used"] = int(rec.get("hints_used", 0)) + 1
+	lanterns[id] = rec
 
 func record_clear(id: String, stars: int, score: int, moves_left: int) -> void:
 	var rec := get_record(id)

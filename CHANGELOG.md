@@ -1,5 +1,23 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.2.5 — 2026-12-16 (Phase 3 Step 3.5 — 힌트 시스템)
+
+### 추가
+- `scripts/tile.gd`: `show_hint(duration)` 및 민트색(`#7ef0c0`) 펄스 링 렌더링, 선택 펄스와 함께 동작하도록 `_process` 확장
+- `scripts/main.gd`
+  - 7초 idle(`HINT_IDLE_SECONDS = 7.0`) 시 혼합 등치(에너지 > 0) 유효 스왑 쌍을 골라 0.8초 힌트 링 표시
+  - 무효 스왑 2회 연속 시 `invalid_streak`로 감지해 가족 이름 포함 힌트 문구 표시
+  - `힌트` 버튼(`Main/UI/HintButton`)과 `H` 키로 즉시 힌트 요청
+  - 모든 입력·스왑·게임오버 시 idle 타이머 초기화
+  - 힌트 사용 시 `hints_used`와 `SaveGame.record_hint(id)` 증가
+- `scripts/save_game.gd`: 레코드에 `hints_used` 추가, `record_hint(id)` 추가
+
+### 확인
+- idle 힌트: `(2,4)=6/8`·`(3,4)=1/2` 민트 링 + `힌트: 반짝이는 두 보석을 바꿔 보세요!`, 로그 `hint #N from_failure=false pair=(2, 4)-(3, 4) family=1/2`
+- 무효 스왑 2회 연속: 1회차 `invalid_streak=1`·이동 16 유지 → 2회차 `힌트: 1/2 가족 — 반짝이는 두 보석을 이어 보세요!`·힌트 타일 2개 강조
+- `힌트` 버튼: `hints_used`·레코드 `hints_used` 증가, 힌트 타일 2개 표시
+- 오류/경고 없음
+
 ## v0.2.4 — 2026-12-16 (Phase 3 Step 3.4 — 등불 지도·해금·별·최고 점수)
 
 ### 추가
