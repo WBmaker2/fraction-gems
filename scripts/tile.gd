@@ -2,18 +2,34 @@ extends Area2D
 
 signal tile_pressed(pos)
 
-# Phase 2.2 그레이박스 타일: {num, den} 분수 값 + 임시 분모별 색 + 분수 숫자
+# Phase 3.1 최종 보석 타일: 분모 = 색·모양, 숫자 = 분수 값 (가로선 포함)
 const BASE_SCALE := Vector2(0.5, 0.5)
 const HOVER_SCALE := Vector2(0.55, 0.55)
-const FONT_SIZE := 48
+
+const DEN_COLORS := {
+	2: Color("3b82f6"),   # 파랑 — 다이아몬드
+	3: Color("2fa866"),   # 초록 — 삼각형
+	4: Color("e05252"),   # 빨강 — 정사각형
+	5: Color("14a3a3"),   # 청록 — 오각형
+	6: Color("8b5cf6"),   # 보라 — 육각형
+	8: Color("f59e0b"),   # 주황 — 별
+	10: Color("ec4899"),  # 분홍 — 원
+	12: Color("b8863b"),  # 금갈색 — 마름모
+}
+const FALLBACK_COLOR := Color("64748b")
+const BORDER_COLOR := Color(1, 1, 1, 0.92)
+const SELECT_COLOR := Color("ffcf5c")
 
 var num: int = 0
 var den: int = 1
 var grid_position: Vector2i
+var is_selected: bool = false
+var _pulse_t: float = 0.0
 
 func _ready() -> void:
 	$Sprite2D.visible = false
 	scale = BASE_SCALE
+	set_process(false)
 	queue_redraw()
 
 func setup_fraction(p_num: int, p_den: int) -> void:
@@ -21,30 +37,94 @@ func setup_fraction(p_num: int, p_den: int) -> void:
 	den = p_den
 	queue_redraw()
 
+func set_selected(value: bool) -> void:
+	if is_selected == value:
+		return
+	is_selected = value
+	if is_selected:
+		_pulse_t = 0.0
+	set_process(is_selected)
+	queue_redraw()
+
+func _process(delta: float) -> void:
+	if not is_selected:
+		return
+	_pulse_t += delta
+	queue_redraw()
+
+func _fill_color() -> Color:
+	return DEN_COLORS.get(den, FALLBACK_COLOR) as Color
+
+func _shape_points() -> PackedVector2Array:
+	match den:
+		2: # 다이아몬드
+			return PackedVector2Array([Vector2(0, -62), Vector2(56, 0), Vector2(0, 62), Vector2(-56, 0)])
+		3: # 삼각형
+			return PackedVector2Array([Vector2(0, -62), Vector2(58, 46), Vector2(-58, 46)])
+		4: # 정사각형
+			return PackedVector2Array([Vector2(-48, -48), Vector2(48, -48), Vector2(48, 48), Vector2(-48, 48)])
+		5: # 오각형
+			var pts := PackedVector2Array()
+			for i in 5:
+				var a := -PI / 2.0 + i * TAU / 5.0
+				pts.append(Vector2(cos(a), sin(a)) * 61.0)
+			return pts
+		6: # 육각형
+			var pts := PackedVector2Array()
+			for i in 6:
+				var a := -PI / 2.0 + i * TAU / 6.0
+				pts.append(Vector2(cos(a), sin(a)) * 57.0)
+			return pts
+		8: # 별
+			var pts := PackedVector2Array()
+			for i in 16:
+				var a := -PI / 2.0 + i * TAU / 16.0
+				var r := 62.0 if i % 2 == 0 else 43.0
+				pts.append(Vector2(cos(a), sin(a)) * r)
+			return pts
+		12: # 마름모 (넓은 다이아몬드)
+			return PackedVector2Array([Vector2(0, -58), Vector2(64, 0), Vector2(0, 58), Vector2(-64, 0)])
+		_: # 10(원)과 미등록 분모는 원으로 대체
+			return PackedVector2Array()
+
 func _draw() -> void:
 	if num <= 0 or den <= 0:
 		return
-	draw_circle(Vector2.ZERO, 60.0, _fill_color())
-	draw_arc(Vector2.ZERO, 58.0, 0.0, TAU, 48, Color(1, 1, 1, 0.9), 6.0, true)
+	var fill := _fill_color()
+	var pts := _shape_points()
+	if pts.is_empty():
+		draw_circle(Vector2.ZERO, 60.0, fill)
+		draw_arc(Vector2.ZERO, 58.0, 0.0, TAU, 56, BORDER_COLOR, 6.0, true)
+	else:
+		draw_colored_polygon(pts, fill)
+		var closed := pts.duplicate()
+		closed.append(pts[0])
+		draw_polyline(closed, BORDER_COLOR, 6.0, true)
+	if is_selected:
+		var pulse := 0.5 + 0.5 * sin(_pulse_t * 8.0)
+		var ring := SELECT_COLOR
+		ring.a = 0.45 + 0.55 * pulse
+		draw_arc(Vector2.ZERO, 68.0, 0.0, TAU, 56, ring, 5.0 + 2.0 * pulse, true)
+	_draw_fraction()
+
+func _draw_fraction() -> void:
 	var font := ThemeDB.fallback_font
 	var num_text := str(num)
 	var den_text := str(den)
-	var num_w := font.get_string_size(num_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	var den_w := font.get_string_size(den_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	draw_string(font, Vector2(-num_w / 2.0 + 2.0, -14.0 + 2.0), num_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(0, 0, 0, 0.35))
-	draw_string(font, Vector2(-num_w / 2.0, -14.0), num_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
-	draw_line(Vector2(-34.0, 2.0), Vector2(34.0, 2.0), Color.WHITE, 6.0, true)
-	draw_string(font, Vector2(-den_w / 2.0 + 2.0, 50.0 + 2.0), den_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(0, 0, 0, 0.35))
-	draw_string(font, Vector2(-den_w / 2.0, 50.0), den_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
-
-func _fill_color() -> Color:
-	match den:
-		2:
-			return Color("4f7cff")
-		4:
-			return Color("e85d5d")
-		_:
-			return Color("64748b")
+	var fs := 46 if (num_text.length() == 1 and den_text.length() == 1) else 40
+	var ty := 5.0 if den == 3 else 0.0
+	var num_w := font.get_string_size(num_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var den_w := font.get_string_size(den_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var num_pos := Vector2(-num_w / 2.0, ty - 12.0)
+	var den_pos := Vector2(-den_w / 2.0, ty + 40.0)
+	var line_y := ty + 1.0
+	var line_half := 22.0 if fs == 46 else 18.0
+	var shadow := Color(0, 0, 0, 0.35)
+	draw_string(font, num_pos + Vector2(2.0, 2.0), num_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, shadow)
+	draw_string(font, num_pos, num_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+	draw_line(Vector2(-line_half, line_y), Vector2(line_half, line_y), Color.WHITE, 5.0, true)
+	draw_string(font, den_pos + Vector2(2.0, 2.0), den_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, shadow)
+	draw_string(font, den_pos, den_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 
 # Highlight tile when hovering mouse
 

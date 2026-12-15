@@ -1,7 +1,7 @@
 # 분수 젬 마스터 (Fraction Gems)
 
 > 별빛 등대를 되살리는 **등치분수 매치-3 퍼즐** — Godot 4.8 · GDScript · 웹(Compatibility) · 한국어
-> **현재 상태:** Phase 0 워밍업 완료(`match3-lab`) + Phase 1 규칙·테스트 완료 + **Phase 2 그레이박스 완료** (2026-12-16 · 3판 플레이 메모 `docs/graybox-playtest.md`, 기능 게이트 통과·연쇄 폭주/난이도는 Phase 3에서 조정). 다음은 **Phase 3 Step 3.1** 최종 보석 그리기입니다.
+> **현재 상태:** Phase 0 워밍업 완료(`match3-lab`) + Phase 1 완료 + Phase 2 그레이박스 완료 + **Phase 3 Step 3.1 완료** (2026-12-16 · 분모별 보석 8종 색·모양, 분수 숫자·가로선, 선택 테두리 펄스, 무효 흔들림). 다음은 **Step 3.2** `score_groups` 확정·에너지 0 표시입니다.
 
 ---
 

@@ -127,8 +127,18 @@ func spawn_at(x, y, p_num: int = -1, p_den: int = -1):
 func _on_tile_pressed(grid_position: Vector2i):
 	
 	if not is_swapping and not is_game_over:
+		if first_touch != Vector2i(-1, -1):
+			_set_tile_selected(first_touch, false)
 		first_touch = grid_position
+		_set_tile_selected(first_touch, true)
 		set_cursor(closed_hand_cursor)
+
+func _set_tile_selected(pos: Vector2i, selected: bool) -> void:
+	if not is_within_grid(pos):
+		return
+	var tile = grid[pos.x][pos.y]
+	if tile != null and is_instance_valid(tile):
+		tile.set_selected(selected)
 
 func _input(event):
 	
@@ -159,6 +169,8 @@ func calculate_swipe(final_pos: Vector2):
 			handle_swap_logic(first_touch, other_touch)
 			Audio.play("res://sounds/tile-swap.ogg", false, randf_range(0.8, 1.2), 0.3)
 	
+	if first_touch != Vector2i(-1, -1):
+		_set_tile_selected(first_touch, false)
 	set_cursor(open_hand_cursor)
 	first_touch = Vector2i(-1, -1)
 
@@ -267,6 +279,8 @@ func _check_end_state() -> void:
 
 func _show_result(is_win: bool) -> void:
 	is_game_over = true
+	if first_touch != Vector2i(-1, -1):
+		_set_tile_selected(first_touch, false)
 	first_touch = Vector2i(-1, -1)
 	set_cursor(open_hand_cursor)
 	if is_win:
