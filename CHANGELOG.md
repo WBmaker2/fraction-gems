@@ -1,5 +1,21 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.1.11 — 2026-12-15 (Phase 2 Step 2.6 — 막힌 보드 검사와 자동 셔플)
+
+### 추가
+- `scripts/main.gd`
+  - `_generate_fraction_board(seed_base)`: 현재 4종 더미 풀로 안정 보드 생성 (최대 10개 시드 재시도)
+  - `_shuffle_board()`: 막힌 보드일 때 새 안정 보드로 값을 다시 배정, 타일 팝 인 애니메이션, 0.4초 대기
+  - `process_board_state()` 종료 시 게임오버가 아니고 `MatchRules.find_valid_moves(grid)`가 비어 있으면 자동 셔플
+  - 셔플 중 이동 수·점수·에너지 유지, `shuffle_count` 증가, 콘솔 로그 `board blocked: auto shuffle #N (moves unchanged=M)`
+  - `setup_grid_array()`도 `_generate_fraction_board()`를 사용하도록 정리
+
+### 확인
+- 64칸 모두 서로 다른 분수인 막힌 보드: 매치 그룹 0, 유효 이동 0
+- `process_board_state(true)` 호출 후: `shuffle_count = 1`, 유효 이동 41, 매치 그룹 0, 타일 64개(분수 4종 풀)
+- 이동 7·에너지 2·점수 200 그대로 유지, `is_swapping = false`, 오류 없음
+- `test_fraction` 5/5, `test_match_rules` 21/21 통과
+
 ## v0.1.10 — 2026-12-15 (Phase 2 Step 2.5 — 이동 수·점수·에너지·승패·재시작)
 
 ### 추가

@@ -40,6 +40,7 @@ var goal_energy: int = GOAL_ENERGY
 var score: int = 0
 var energy: int = 0
 var is_game_over: bool = false
+var shuffle_count: int = 0
 
 # Phase 2.2 임시 더미 분수 4종 (x = 분자, y = 분모). Phase 2.3/3.3에서 스테이지 타일 풀로 교체
 const FRACTION_POOL := [
@@ -62,6 +63,7 @@ func _ready():
 	score = 0
 	energy = 0
 	is_game_over = false
+	shuffle_count = 0
 	result_label.visible = false
 	result_backdrop.visible = false
 	_update_hud()
@@ -92,10 +94,7 @@ func setup_grid_array():
 		grid[x].fill(null)
 	
 	# 초기 3연속 없음 + 유효 이동 존재 보장 (MatchRules.generate_board)
-	var tiles := []
-	for f in FRACTION_POOL:
-		tiles.append({"num": f.x, "den": f.y, "weight": 1})
-	var initial_board = MatchRules.generate_board(width, height, tiles, START_SEED)
+	var initial_board = _generate_fraction_board(START_SEED)
 	
 	for x in width:
 		for y in height:
@@ -251,6 +250,8 @@ func process_board_state(award_progress: bool = true):
 	
 	if award_progress:
 		_check_end_state()
+		if not is_game_over and MatchRules.find_valid_moves(grid).is_empty():
+			await _shuffle_board()
 	is_swapping = false
 
 func _update_hud() -> void:
@@ -277,6 +278,36 @@ func _show_result(is_win: bool) -> void:
 
 func _restart_game() -> void:
 	get_tree().reload_current_scene()
+
+# Phase 2.6: 막힌 보드(유효 이동 0)일 때 이동 수 차감 없이 자동 셔플
+func _generate_fraction_board(seed_base: int) -> Array:
+	var tiles := []
+	for f in FRACTION_POOL:
+		tiles.append({"num": f.x, "den": f.y, "weight": 1})
+	for attempt in 10:
+		var board = MatchRules.generate_board(width, height, tiles, seed_base + attempt * 101)
+		if not board.is_empty():
+			return board
+	return []
+
+func _shuffle_board() -> void:
+	shuffle_count += 1
+	var new_board = _generate_fraction_board(START_SEED + shuffle_count * 7919)
+	if new_board.is_empty():
+		push_warning("자동 셔플 실패: 유효한 보드를 만들지 못했습니다.")
+		return
+	print("board blocked: auto shuffle #%d (moves unchanged=%d)" % [shuffle_count, moves_left])
+	for x in width:
+		for y in height:
+			var tile = grid[x][y]
+			if tile == null:
+				continue
+			tile.setup_fraction(int(new_board[x][y].num), int(new_board[x][y].den))
+			tile.scale = Vector2(0.35, 0.35)
+			var tween = tile.create_tween()
+			tween.tween_property(tile, "scale", Vector2(0.5, 0.5), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Audio.play("res://sounds/tile-swap.ogg", false, 0.7, 0.4)
+	await get_tree().create_timer(0.4).timeout
 
 func collapse_columns():
 	
