@@ -188,7 +188,10 @@ func _process(delta: float) -> void:
 
 func _input(event):
 	
-	idle_time = 0.0
+	# 단순 마우스 커서 이동(hover)은 힌트 대기 시간을 초기화하지 않는다.
+	# 클릭·드래그(버튼 누름)·키·터치만 활동으로 센다.
+	if not (event is InputEventMouseMotion and event.button_mask == 0):
+		idle_time = 0.0
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		_restart_game()
 		return

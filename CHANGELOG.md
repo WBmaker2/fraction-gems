@@ -1,5 +1,17 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.2.6 — 2026-12-16 (힌트 자동 표시 수정)
+
+### 수정
+- `scripts/main.gd` `_input()`: 버튼 없는 단순 마우스 커서 이동(hover, `InputEventMouseMotion` with `button_mask == 0`)은 힌트 대기 타이머 `idle_time`을 초기화하지 않도록 변경
+  - 클릭·드래그(마우스 버튼 누름)·키 입력·터치는 기존처럼 `idle_time`을 0으로 초기화
+  - 이제 커서를 조금 움직여도 7초 동안 클릭·드래그·키 입력이 없으면 자동 힌트가 뜸
+
+### 확인
+- `idle_time = 6.0`에서 버튼 없는 마우스 motion 주입 → `idle_time`이 0으로 리셋되지 않고 6.18로 증가
+- 잠시 뒤 자동 힌트 로그 `hint #3 from_failure=false pair=(2, 4)-(3, 4) family=1/2`와 HUD 문구 표시
+- 빈 곳 마우스 클릭 후 `idle_time = 0.1`로 초기화 확인
+
 ## v0.2.5 — 2026-12-16 (Phase 3 Step 3.5 — 힌트 시스템)
 
 ### 추가
