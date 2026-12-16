@@ -27,6 +27,8 @@ extends Node2D
 @onready var restart_button: Button = $UI/RestartButton
 @onready var map_button: Button = $UI/MapButton
 @onready var hint_button: Button = $UI/HintButton
+@onready var retry_button: Button = $UI/RetryButton
+@onready var result_map_button: Button = $UI/ResultMapButton
 
 # Phase 2.5 그레이박스 목표 (등불 1 기준). Phase 3에서 stages.json 로더로 교체
 const START_MOVES := 16
@@ -54,6 +56,7 @@ var fail_hint: String = ""
 var hints_used: int = 0
 var invalid_streak: int = 0
 var idle_time: float = 0.0
+var same_only_lines: int = 0
 
 # Phase 2.2 임시 더미 분수 4종 (x = 분자, y = 분모). Phase 2.3/3.3에서 스테이지 타일 풀로 교체
 const FRACTION_POOL := [
@@ -72,6 +75,8 @@ func _ready():
 	restart_button.pressed.connect(_restart_game)
 	map_button.pressed.connect(_go_to_map)
 	hint_button.pressed.connect(_on_hint_button_pressed)
+	retry_button.pressed.connect(_restart_game)
+	result_map_button.pressed.connect(_go_to_map)
 	get_viewport().size_changed.connect(center_grid_on_screen)
 	var lantern_id := SaveGame.selected_lantern_id
 	if lantern_id.is_empty():
@@ -101,8 +106,11 @@ func _apply_stage(stage: Dictionary) -> void:
 	hints_used = 0
 	invalid_streak = 0
 	idle_time = 0.0
+	same_only_lines = 0
 	result_label.visible = false
 	result_backdrop.visible = false
+	retry_button.visible = false
+	result_map_button.visible = false
 	feedback_label.text = ""
 	_update_hud()
 	for child in container.get_children():
@@ -295,6 +303,7 @@ func process_board_state(award_progress: bool = true):
 			var result = MatchRules.score_groups(groups, grid, combo_count)
 			score += int(result.score)
 			energy += int(result.energy)
+			same_only_lines += int(result.same_only_groups)
 			_update_hud()
 			if result.mixed_groups == 0 and result.same_only_groups > 0:
 				feedback_label.text = "에너지 0 · 점수만"
@@ -361,11 +370,15 @@ func _show_result(is_win: bool) -> void:
 		var stage_id := str(current_stage.get("id", start_lantern_id))
 		SaveGame.record_clear(stage_id, stars, score, moves_left)
 		var star_text := "★".repeat(stars) + "☆".repeat(3 - stars)
-		result_label.text = "승리! %s\n등불 에너지 %d / %d · 점수 %d · 남은 이동 %d\nR: 다시 하기 · 왼쪽 아래 '등불 지도'로 다음 등불" % [star_text, energy, goal_energy, score, moves_left]
+		result_label.text = "승리! 등불을 밝혔어요\n%s\n등불 에너지 %d / %d · 점수 %d · 남은 이동 %d" % [star_text, energy, goal_energy, score, moves_left]
 	else:
-		result_label.text = "패배 — 등불 에너지 %d 부족 (%d / %d) · 점수 %d\nR 또는 '다시 시작'으로 다시 도전" % [goal_energy - energy, energy, goal_energy, score]
+		var deficit := maxi(goal_energy - energy, 0)
+		result_label.text = "아깝다! 등불 에너지 %d 부족\n등불 에너지 %d / %d · 점수 %d · 같은 분수만 이은 라인 %d회 (에너지 0)\n힌트: %s" % [deficit, energy, goal_energy, score, same_only_lines, fail_hint]
 	result_label.visible = true
 	result_backdrop.visible = true
+	retry_button.visible = true
+	result_map_button.visible = true
+	retry_button.grab_focus()
 
 func _restart_game() -> void:
 	get_tree().reload_current_scene()
