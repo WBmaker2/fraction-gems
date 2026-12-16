@@ -1,6 +1,9 @@
 extends Control
 
-# 별빛 등대 — 등불 지도 (Step 3.4, 분수 도감 Step 3.8)
+const SETTINGS_SCENE := preload("res://scenes/settings.tscn")
+const CREDITS_SCENE := preload("res://scenes/credits.tscn")
+
+# 별빛 등대 — 등불 지도 (Step 3.4, 분수 도감 Step 3.8, UI 다듬기 Phase 5)
 # 등불 6개 카드: 해금/잠금, 별 1~3개, 최고 점수. 해금된 카드만 도전 가능.
 # 분수 도감: 분모가 다른 등치 가족을 처음 터뜨리면 카드가 열린다.
 
@@ -14,6 +17,7 @@ const LOCKED_TEXT := Color("9aa0c0")
 const CARD_SIZE := Vector2(356, 214)
 const CARD_START := Vector2(82, 166)
 const CARD_GAP := Vector2(24, 14)
+const CARD_ROW_STEP := 244.0
 const COLLECTION_PANEL_POS := Vector2(110, 40)
 const COLLECTION_PANEL_SIZE := Vector2(1060, 640)
 const COLLECTION_CARD_SIZE := Vector2(234, 132)
@@ -28,12 +32,26 @@ var _collection_count: Label
 var _collection_cards: Control
 var _collection_close_button: Button
 var _family_catalog: Array = []
+var _settings_panel: Control
+var _credits_panel: Control
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_family_catalog = _load_family_catalog()
 	_build_static_ui()
+	_build_overlays()
 	_refresh()
+	SettingsData.apply_text_scale(self)
+	Feel.wire_buttons(self)
+
+func _build_overlays() -> void:
+	_settings_panel = SETTINGS_SCENE.instantiate()
+	_settings_panel.name = "SettingsPanel"
+	add_child(_settings_panel)
+
+	_credits_panel = CREDITS_SCENE.instantiate()
+	_credits_panel.name = "CreditsPanel"
+	add_child(_credits_panel)
 
 func _build_static_ui() -> void:
 	var bg := ColorRect.new()
@@ -88,10 +106,34 @@ func _build_static_ui() -> void:
 	tip.add_theme_color_override("font_color", Color("cfd3ea"))
 	add_child(tip)
 
+	var title_button := UiKit.make_button("타이틀", false, 17, Vector2(130, 46))
+	title_button.name = "HomeButton"
+	title_button.position = Vector2(24, 34)
+	title_button.size = Vector2(130, 46)
+	UiKit.apply_icon(title_button, "house", 20)
+	title_button.pressed.connect(_on_title_pressed)
+	add_child(title_button)
+
+	var settings_button := UiKit.make_button("설정", false, 17, Vector2(110, 46))
+	settings_button.name = "SettingsButton"
+	settings_button.position = Vector2(166, 34)
+	settings_button.size = Vector2(110, 46)
+	UiKit.apply_icon(settings_button, "cog", 20)
+	settings_button.pressed.connect(_open_settings)
+	add_child(settings_button)
+
+	var credits_button := UiKit.make_button("크레딧", false, 17, Vector2(110, 46))
+	credits_button.name = "CreditsButton"
+	credits_button.position = Vector2(288, 34)
+	credits_button.size = Vector2(110, 46)
+	UiKit.apply_icon(credits_button, "star", 20)
+	credits_button.pressed.connect(_open_credits)
+	add_child(credits_button)
+
 	_collection_button = Button.new()
 	_collection_button.name = "CollectionButton"
 	_collection_button.position = Vector2(1034, 34)
-	_collection_button.size = Vector2(206, 42)
+	_collection_button.size = Vector2(206, 46)
 	_collection_button.add_theme_font_size_override("font_size", 17)
 	_collection_button.add_theme_stylebox_override("normal", _button_style(Color("2a2340")))
 	_collection_button.add_theme_stylebox_override("hover", _button_style(Color("3b3560")))
@@ -101,6 +143,7 @@ func _build_static_ui() -> void:
 	_collection_button.add_theme_color_override("font_pressed_color", INK)
 	_collection_button.pressed.connect(_open_collection)
 	add_child(_collection_button)
+	UiKit.apply_icon(_collection_button, "book_open", 22)
 
 	_build_collection_overlay()
 
@@ -194,11 +237,13 @@ func _refresh() -> void:
 		var col: int = i % 3
 		@warning_ignore("integer_division")
 		var row: int = i / 3
-		card.position = CARD_START + Vector2(col * (CARD_SIZE.x + CARD_GAP.x), row * (CARD_SIZE.y + CARD_GAP.y))
+		card.position = CARD_START + Vector2(col * (CARD_SIZE.x + CARD_GAP.x), row * CARD_ROW_STEP)
 		card.size = CARD_SIZE
 		_cards_layer.add_child(card)
 	_progress_label.text = "밝힌 등불 %d / %d" % [cleared_count, lanterns.size()]
 	_refresh_collection_summary()
+	Feel.wire_buttons(_cards_layer)
+	SettingsData.apply_text_scale(_cards_layer)
 
 func _build_card(lantern: Dictionary, index: int, unlocked: bool, record: Dictionary) -> PanelContainer:
 	var card := PanelContainer.new()
@@ -265,7 +310,7 @@ func _build_card(lantern: Dictionary, index: int, unlocked: bool, record: Dictio
 	
 	var button := Button.new()
 	button.name = "PlayButton"
-	button.custom_minimum_size = Vector2(0, 40)
+	button.custom_minimum_size = Vector2(0, 44)
 	button.add_theme_font_size_override("font_size", 17)
 	button.disabled = not unlocked
 	if not unlocked:
@@ -307,8 +352,26 @@ func _button_style(bg: Color) -> StyleBoxFlat:
 	return sb
 
 func _on_lantern_pressed(lantern_id: String) -> void:
+	if Transition.is_busy():
+		return
 	SaveGame.selected_lantern_id = lantern_id
-	get_tree().change_scene_to_file("res://scenes/main.tscn")
+	Feel.sfx(&"menu_confirm")
+	Transition.change_scene("res://scenes/main.tscn")
+
+func _on_title_pressed() -> void:
+	if Transition.is_busy():
+		return
+	SaveGame.selected_lantern_id = ""
+	Feel.sfx(&"menu_back")
+	Transition.change_scene("res://scenes/title.tscn")
+
+func _open_settings() -> void:
+	if _settings_panel != null:
+		_settings_panel.open()
+
+func _open_credits() -> void:
+	if _credits_panel != null:
+		_credits_panel.open("credits")
 
 # ── 분수 도감 (Step 3.8) ──────────────────────────────────────────────
 

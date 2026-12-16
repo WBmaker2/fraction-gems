@@ -24,6 +24,7 @@ var num: int = 0
 var den: int = 1
 var grid_position: Vector2i
 var is_selected: bool = false
+var is_kb_cursor: bool = false
 var _pulse_t: float = 0.0
 var _hint_time_left: float = 0.0
 var _hint_phase: float = 0.0
@@ -54,9 +55,16 @@ func show_hint(duration: float = 0.8) -> void:
 	set_process(true)
 	queue_redraw()
 
+func set_kb_cursor(value: bool) -> void:
+	if is_kb_cursor == value:
+		return
+	is_kb_cursor = value
+	set_process(is_selected or is_kb_cursor or _hint_time_left > 0.0)
+	queue_redraw()
+
 func _process(delta: float) -> void:
 	var active := false
-	if is_selected:
+	if is_selected or is_kb_cursor:
 		_pulse_t += delta
 		active = true
 	if _hint_time_left > 0.0:
@@ -126,6 +134,14 @@ func _draw() -> void:
 		var hint_ring := Color("7ef0c0")
 		hint_ring.a = 0.35 + 0.65 * hint_pulse
 		draw_arc(Vector2.ZERO, 70.0, 0.0, TAU, 56, hint_ring, 5.0 + 2.5 * hint_pulse, true)
+	if is_kb_cursor:
+		var kb_pulse := 0.5 + 0.5 * sin(_pulse_t * 5.0)
+		var kb_ring := Color("7dd3fc")
+		kb_ring.a = 0.65 + 0.35 * kb_pulse
+		draw_arc(Vector2.ZERO, 74.0, 0.0, TAU, 64, kb_ring, 4.5, true)
+		for i in 4:
+			var a := -PI / 2.0 + i * TAU / 4.0
+			draw_circle(Vector2(cos(a), sin(a)) * 74.0, 5.0, kb_ring)
 	_draw_fraction()
 
 func _draw_fraction() -> void:

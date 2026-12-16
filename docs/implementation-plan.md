@@ -309,8 +309,8 @@ static func generate_board(cols: int, rows: int, tiles: Array, rng_seed: int) ->
 | Phase 1 규칙·테스트 | ☑ 완료 (2026-12-15 · Godot 4.8 프로젝트 초기화, `scripts/frac.gd`, 헤드리스 테스트 `passed=5 failed=0`, `data/stages.json` 등불 1 데이터 Godot 파싱 확인) |
 | Phase 2 그레이박스 | ☑ 완료 (2026-12-16 · 그레이박스 3판 플레이 메모 `docs/graybox-playtest.md`, 기능 게이트 통과. 연쇄 폭주·낮은 목표 에너지 난이도 조정은 Phase 3에서 최우선 반영) |
 | Phase 3 학습 규칙·등불 6개·세이브 | ☑ 완료 — 게이트 통과 (2026-12-16 · Step 3.1~3.8, 등불 1~6 실제 규칙 클리어, 같은 분모 우회 0에너지 차단, 패배 원인·힌트·세이브, 로컬 JSON·도감 11종, 증거 `docs/phase3-gate.md`) |
-| Phase 4 손맛·프레젠테이션 | ☐ |
-| Phase 5 프레임·접근성·대화 | ☐ |
-| Phase 6 웹 빌드·QA·플레이테스트 | ☐ |
+| Phase 4 손맛·프레젠테이션 | ☑ 완료 (2026-12-16 · Feel 래퍼로 Spark·Label Up·Juice·PulseLite 연결, 루미 아바타·타이틀·결과 카드·다음 등불, Universal Transition Shader, @icons, 직접 합성 BGM, HUD 바. 스트레치 특수 보석은 미채택) |
+| Phase 5 프레임·접근성·대화 | ☑ 완료 (2026-12-16 · 설정 오버레이[볼륨·음소거·전체 화면·VSync·움직임 줄이기·글자 크기 3단계], 루미 타자기 대화+블립[대안 5.3], 크레딧·업데이트 내역, 방향키+Enter·탭·드래그·일시정지, 4:3 태블릿 배치. 키보드만·터치만 등불 1 클리어 확인) |
+| Phase 6 웹 빌드·QA·플레이테스트 | ◐ 진행 — 웹 빌드·자동 QA·증거 완료 (2026-12-16 · `build/web` PCK 1.13MB, 브라우저 데스크톱·태블릿 QA, `docs/final-evidence.md`·`docs/PLAYTEST_RESULTS.md` / **사람 플레이테스트 3~5명·공개 배포는 미실시**) |
 
 > 각 Phase를 마칠 때마다 이 표를 갱신하고 `docs/UPDATELOG.md`·`CHANGELOG.md`에 기록합니다.

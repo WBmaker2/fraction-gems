@@ -1,5 +1,65 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.3.2 — 2026-12-16 (Phase 6 — 웹 빌드·QA·증거)
+
+### 추가·변경
+- `export_presets.cfg`: Web 프리셋(스레드 없음, HTML5 캔버스 포커스, 데모 제외)
+- `tools/build_web.py`: 런타임만 클린 복사, 에디터 전용 설정 제거, Noto Sans KR 글리프 서브셋(9.9MB→143KB), Web 내보내기, `lang="ko"`, 크기·gzip 리포트
+- `docs/final-evidence.md`: 빌드 크기·테스트·Godot 런타임 QA·브라우저/태블릿 QA·6.3 체크리스트·남은 위험
+- `docs/PLAYTEST_RESULTS.md`: 사람 플레이테스트 미실시 상태와 내부 QA 관찰, 플레이어 기록표 템플릿
+- `docs/screenshots/`: `title.png`, `gameplay-lantern1.png`, `result-win.png`, `tablet-1024x768.png`
+- `CREDITS.md`, `README.md`, `data/updates.json`, `docs/implementation-plan.md` 갱신
+
+### 확인
+- 웹 빌드: `index.pck` **1133.8KB**(gzip 0.99MB), 전체 **31.99MB**(gzip 10.13MB), `wasm` 31.26MB(gzip 9.08MB)
+- 브라우저(ego-browser, 로컬 `http.server`):
+  - 1280×720 데스크톱: 타이틀→시작→등불 1→키보드만으로 클리어(8/8, ★★★, 710점)→다음 등불 2→Esc 일시정지→등불 지도→새로고침 후 세이브 유지
+  - 1024×768 태블릿 터치: 지도→등불 1 다시 도전→탭 두 번으로 클리어(8/8, ★★★, 890점), 4:3 배치 겹침 없음
+- `test_fraction` 5/5 · `test_match_rules` 35/35 · `test_save_game` 33/33
+- **미실시:** 사람 대상 플레이테스트(3~5명), 공개 배포
+
+## v0.3.1 — 2026-12-16 (Phase 5 — 설정·접근성·대화·크레딧)
+
+### 추가·변경
+- `scripts/user_settings.gd`(`SettingsData` 자동 로드): `움직임 줄이기`·`글자 크기 3단계(작게 0.9·보통 1.0·크게 1.15)`·`음소거`를 `user://fraction_gems_prefs.cfg`에 저장, 전역 `M` 키 음소거, 글자 크기 일괄 적용
+- `scripts/settings_panel.gd` + `scenes/settings.tscn`: SettingsManager 기반 전체·배경 음악·효과음 볼륨, 전체 화면, VSync + 음소거·움직임 줄이기·글자 크기, 기본값 복원·저장하고 닫기
+- `scripts/credits_panel.gd` + `scenes/credits.tscn`: 사용 에셋·라이선스(PulseLite CC BY 4.0 포함)와 `data/updates.json` 기반 업데이트 내역 탭, `Esc`/닫기
+- `scripts/main.gd`:
+  - 루미 타자기 대사(시작 안내·무효 스왑·승리·패배) + `sounds/dialogue_blip.ogg` 블립(대안 5.3, Dialogue Manager 미사용)
+  - 일시정지 오버레이(`Esc`/`일시정지` 버튼): 계속하기·다시 하기·설정·등불 지도·타이틀
+  - 마우스 클릭 2회 스왑·드래그 스왑·드래그와 클릭 구분, 방향키+Enter 보드 조작(파란 커서 링), 탭/터치 스왑
+  - `Feel` 사운드·파티클·플로팅 텍스트·흔들림·히트스톱 연결, HUD 바, 결과 카드, `다음 등불` 버튼
+  - `Camera2D` 기준점·보드 세로 중심을 1280×720 기준으로 고정해 4:3 태블릿에서 HUD·보드·버튼 정렬
+- `scripts/lantern_map.gd`: 타이틀·설정·크레딧 버튼, 전환·Feel 연결, 카드 행 간격 보정, 도감 아이콘
+- `scripts/tile.gd`: 키보드 커서 링
+- `art/icons/` @icons SVG 13종, `sounds/dialogue_blip.ogg`
+
+### 확인
+- 설정: Master 70%·Music 40%·SFX 80%·음소거·움직임 줄이기·글자 크기 2 저장 → `fraction_gems_prefs.cfg` 확인, 타이틀 글자 68→78, `Feel.effects_on()=false`; 기본값 복원 후 복귀
+- `M` 키 Master 버스 음소거 on/off
+- 일시정지 오버레이·설정 열기/닫기 포커스 복귀·계속하기 확인
+- 키보드만으로 등불 1 클리어(방향키 6회+Enter 2회), 브라우저 1024×768 터치로 등불 1 클리어
+- `docs/final-evidence.md`·`CREDITS.md`·README 갱신
+
+## v0.3.0 — 2026-12-16 (Phase 4 — 손맛·프레젠테이션)
+
+### 추가·변경
+- 애드온 설치·자동 로드: Saltmire Spark, GodotX Label Up, Saltmire Juice, PulseLite UI Sounds, Settings Menu Lite(SettingsManager)
+- `scripts/feel.gd`(`Feel` 자동 로드): Spark·GodotxLabelUp·Juice·PulseLiteUI API를 감싸는 유일한 래퍼. `움직임 줄이기`면 파티클·흔들림·히트스톱·플래시·플로팅 텍스트 끔
+- `scripts/lumi.gd`(`Lumi`): 코드 벡터 등불 요정 — idle/think/cheer/worry 표정·둥둥·점프·기울임
+- `scripts/title.gd` + `scenes/title.tscn`: 별빛 등대 배경·타이틀·`시작`(다음 등불 추천, 펄스 링)·`등불 지도`·`설정`·`크레딧`·`업데이트 내역`
+- `scripts/ui_kit.gd`·`scripts/pulse_ring.gd`: 공통 팔레트·패널/버튼 스타일·아이콘·주 버튼 금빛 펄스 링
+- `scripts/scene_transition.gd` + `shaders/universal_transition.gdshader`: Universal Transition Shader(시계형) 전환, 전환 중 입력 차단, reduced motion 시 짧은 페이드
+- `scripts/audio.gd`: SFX·Music 버스, 첫 입력에 시작하는 직접 합성 앰비언트 BGM `sounds/lighthouse_theme.mp3`
+- `scenes/main.tscn`: `Camera2D` 추가, `scripts/main.gd`: Feel 호출(타일 파열·그룹 히트·연쇄·등불 점화 confetti/흔들림/히트스톱/사운드), 점수·등치·삼색·연쇄·무효 플로팅 텍스트, HUD 바, 결과 카드, `다음 등불` 버튼, 루미·대사 패널
+- `scripts/lantern_map.gd`: 타이틀·설정·크레딧 버튼, 전환 적용, 카드 버튼 44px
+- `project.godot`: 메인 장면 `scenes/title.tscn`, 자동 로드·플러그인·Noto Sans KR 기본 글꼴, 기본 지우기 색
+
+### 확인
+- `feel.gd` 밖에서 Spark·GodotxLabelUp·Juice·PulseLiteUI API 직접 호출 0건
+- 타이틀→시작→등불 1→키보드 클리어→결과 카드(`다시 하기` 기본 포커스·`다음 등불 2`)→등불 2→일시정지→지도→타이틀 흐름 확인
+- 실제 플레이 중 오류·경고 0, 연쇄 3물결·cascade cap 동작 유지
+
 ## v0.2.11 — 2026-12-16 (Phase 3 게이트 통과 — 같은 분모 우회 차단·연쇄 상한)
 
 ### 추가·변경
