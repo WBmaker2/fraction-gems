@@ -1,5 +1,18 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.3.3 — 2026-12-17 (GitHub 공개 배포)
+
+### 추가·변경
+- GitHub 공개 저장소 `WBmaker2/fraction-gems` 생성·`main` 푸시
+- `tools/deploy_pages.sh`: 웹 빌드 후 `gh-pages` 브랜치로 배포하는 스크립트 추가
+- GitHub Pages를 `gh-pages` 루트로 설정, 공개 주소 **https://wbmaker2.github.io/fraction-gems/**
+- `data/updates.json`에 v0.3.3 배포 소식 추가, `README.md`·`docs/final-evidence.md`·`docs/implementation-plan.md`의 배포 상태 갱신
+
+### 확인
+- `https://github.com/WBmaker2/fraction-gems` 공개 저장소·`main` 브랜치 확인
+- `gh-pages` 배포 후 https://wbmaker2.github.io/fraction-gems/ 에서 `index.html`·`index.pck`·`index.wasm` HTTP 200 및 타이틀·한글 글꼴 로드 확인
+- 사람 대상 플레이테스트(3~5명)는 미실시
+
 ## v0.3.2 — 2026-12-16 (Phase 6 — 웹 빌드·QA·증거)
 
 ### 추가·변경

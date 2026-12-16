@@ -1,7 +1,8 @@
 # 분수 젬 마스터 (Fraction Gems)
 
 > 별빛 등대를 되살리는 **등치분수 매치-3 퍼즐** — Godot 4.8 · GDScript · 웹(Compatibility) · 한국어
-> **현재 상태 (2026-12-16):** Phase 0~5 완료 + **Phase 6 웹 빌드·자동 QA·증거 정리 완료**. 사람 대상 플레이테스트(3~5명)와 공개 배포는 아직 하지 않았습니다.
+> **웹에서 바로 플레이:** https://wbmaker2.github.io/fraction-gems/ · **소스:** https://github.com/WBmaker2/fraction-gems
+> **현재 상태 (2026-12-17):** Phase 0~5 완료 + Phase 6 웹 빌드·자동 QA·증거·**GitHub Pages 공개 배포 완료**. 사람 대상 플레이테스트(3~5명)는 아직 하지 않았습니다.
 
 ---
 
@@ -43,6 +44,14 @@ cd build/web
 python3 -m http.server 8765 --bind 127.0.0.1
 # 브라우저에서 http://127.0.0.1:8765/index.html 열기
 ```
+
+### GitHub Pages 배포
+
+```bash
+bash tools/deploy_pages.sh
+```
+
+`build/web` 결과를 `gh-pages` 브랜치로 푸시합니다. 공개 주소: https://wbmaker2.github.io/fraction-gems/
 
 ---
 
@@ -130,7 +139,7 @@ fraction-gems/
 ├─ assets/fonts/ NotoSansKR-Regular.ttf (+ OFL)
 ├─ sounds/      템플릿 효과음 · dialogue_blip.ogg · lighthouse_theme.mp3
 ├─ tests/       test_fraction.gd (5) · test_match_rules.gd (35) · test_save_game.gd (33)
-├─ tools/       build_web.py
+├─ tools/       build_web.py · deploy_pages.sh
 ├─ docs/        설계·게이트·QA 문서와 screenshots/
 └─ build/web/   웹 빌드 결과 (git 제외)
 ```

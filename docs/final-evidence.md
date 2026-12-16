@@ -29,7 +29,7 @@ Web build:
 - `build/web/index.html`의 `<html lang="ko">` 확인.
 - `wasm` 31.26MB(gzip 9.08MB)는 Godot 4.8 웹 템플릿 자체 크기다. 문서 전체 gzip 8MB 목표는 템플릿 때문에 초과하지만, 게임 데이터(PCK)는 1MB 수준이다.
 - 로컬 확인: `build/web`에서 `python3 -m http.server 8765 --bind 127.0.0.1` 실행 후 `http://127.0.0.1:8765/index.html` 접속.
-- 공개 배포(GitHub Pages)는 하지 않았다(저장소 원격·배포 승인 없음).
+- **공개 배포(GitHub Pages, 2026-12-17):** https://wbmaker2.github.io/fraction-gems/ · 소스 https://github.com/WBmaker2/fraction-gems · `tools/deploy_pages.sh`로 `gh-pages` 브랜치에 게시.
 
 ---
 
@@ -149,7 +149,7 @@ done
 ## 8. 남은 위험과 하지 않은 것
 
 - **사람 대상 플레이테스트 미실시:** `docs/PLAYTEST_RESULTS.md` 참고. 3~5명 학생 관찰과 전이(등불 5 첫 시도) 성공률 측정이 남아 있다.
-- **공개 배포 미실시:** 로컬 웹 빌드만 검증했다. GitHub Pages 등 배포와 실제 URL 재확인은 별도 승인·작업이 필요하다.
+- **공개 배포 완료:** 2026-12-17 GitHub 공개 저장소 `WBmaker2/fraction-gems`와 GitHub Pages(https://wbmaker2.github.io/fraction-gems/)에 배포했다. 사람 플레이테스트는 여전히 별도 과제다.
 - **선택·스트레치 미채택:** 특수 보석(4.9 스트레치), Fancy StyleBoxes, Dialogue Manager, gdfxr/ChiptunePlayer, Greenlight·Web Export Optimizer/Doctor·Minimize Web Build. 대안(루미 타자기 대화, `UiKit` StyleBoxFlat, 직접 합성 BGM, `tools/build_web.py`)으로 구현·검증했다.
 - **난이도:** 스크립트 플레이는 등불 1~6을 1·2·2·4·6·6수에 클리어한다. 등불 1은 6타일 혼합 그룹으로 한 수 클리어가 가능하다. 목표 수치의 인간 난이도·2~4분 길이 목표는 사람 플레이테스트로 조정이 필요하다.
 - **웹 템플릿 용량:** `index.wasm` 31.26MB(gzip 9.08MB)는 엔진 템플릿 고정 비용이다. 게임 PCK는 1.13MB로 작다.

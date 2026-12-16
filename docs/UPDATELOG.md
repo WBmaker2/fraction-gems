@@ -1,5 +1,9 @@
 # 업데이트 내역 — 분수 젬 마스터
 
+## 2026-12-17
+
+- **GitHub 공개 배포 (2026-12-17)**: GitHub에 공개 저장소 `WBmaker2/fraction-gems`를 만들고 로컬 `main` 브랜치를 푸시했다. `tools/deploy_pages.sh`로 최신 웹 빌드(`build/web/`, `data/updates.json`의 v0.3.3 배포 소식 포함)를 만들어 `gh-pages` 브랜치에 배포하고 GitHub Pages를 `gh-pages` 루트로 설정했다. 공개 주소는 **https://wbmaker2.github.io/fraction-gems/** 이고, 소스 저장소는 https://github.com/WBmaker2/fraction-gems 이다. 배포 후 실제 공개 URL에서 타이틀 로드·한글 글꼴·시작 화면과 `index.pck` 응답을 확인했다. 사람 대상 플레이테스트(3~5명)는 여전히 미실시다.
+
 ## 2026-12-16
 
 - **Phase 6 웹 빌드·QA·증거 완료 (2026-12-16 · 사람 플레이테스트·배포 제외)**: `export_presets.cfg`(Web, 스레드 없음)와 `tools/build_web.py`를 추가해 런타임 파일만 클린 복사하고 에디터 전용 설정을 뺀 뒤, Noto Sans KR을 게임에 쓰인 글자만 서브셋(9.9MB→143KB)해 `build/web/`로 내보냈다. 산출물은 `index.pck` 1133.8KB(gzip 0.99MB), 전체 31.99MB(gzip 10.13MB)이며 `index.wasm` 31.26MB(gzip 9.08MB)는 Godot 4.8 웹 템플릿 자체 크기다. `build/web/index.html`의 `lang="ko"`를 확인했다. 로컬 `python3 -m http.server 8765`로 서빙하고 ego-browser로 검증했다: 1280×720 데스크톱에서 타이틀→`시작`→등불 1→방향키 6회+Enter 2회 키보드만으로 클리어(★★★, 8/8, 710점)→`다음 등불 2`→`Esc` 일시정지→`등불 지도`(등불 1 ★★★·620점, 등불 2 해금, 도감 2/11)→페이지 새로고침 후 타이틀 `등불 2부터 이어서` 유지 확인. 1024×768 태블릿 터치 에뮬레이션에서 터치 탭으로 지도→등불 1 다시 도전→탭 두 번으로 클리어(★★★, 8/8, 890점), 4:3에서 HUD·보드·버튼이 겹치지 않는 것 확인. 스크린샷 4장(`docs/screenshots/title.png`, `gameplay-lantern1.png`, `result-win.png`, `tablet-1024x768.png`)과 `docs/final-evidence.md`, `docs/PLAYTEST_RESULTS.md`, `CREDITS.md`, README·업데이트 내역 데이터(`data/updates.json`)를 정리했다. 자동 테스트 `test_fraction` 5/5·`test_match_rules` 35/35·`test_save_game` 33/33 통과. **사람 대상 플레이테스트(3~5명)와 공개 배포는 하지 않아 Phase 6 게이트는 부분 완료로 둔다.**
