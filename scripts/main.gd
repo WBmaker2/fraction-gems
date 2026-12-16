@@ -32,7 +32,7 @@ extends Node2D
 const START_MOVES := 16
 const GOAL_ENERGY := 8
 const START_SEED := 101
-const HINT_IDLE_SECONDS := 7.0
+const HINT_IDLE_SECONDS := 10.0
 const HINT_FLASH_SECONDS := 0.8
 
 # State
