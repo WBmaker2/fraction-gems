@@ -36,6 +36,7 @@ const GOAL_ENERGY := 8
 const START_SEED := 101
 const HINT_IDLE_SECONDS := 10.0
 const HINT_FLASH_SECONDS := 0.8
+const MAX_CASCADE_WAVES := 3
 
 # State
 
@@ -300,12 +301,16 @@ func process_board_state(award_progress: bool = true):
 		combo_count += 1
 		Audio.play("res://sounds/tile-match.ogg", true, 1.0 + (combo_count * 0.1))
 		if award_progress:
-			var result = MatchRules.score_groups(groups, grid, combo_count)
+			var first_wave := combo_count == 1
+			var result = MatchRules.score_groups(groups, grid, combo_count, first_wave)
 			score += int(result.score)
 			energy += int(result.energy)
 			same_only_lines += int(result.same_only_groups)
 			_update_hud()
-			if result.mixed_groups == 0 and result.same_only_groups > 0:
+			if not first_wave:
+				feedback_label.text = "연쇄 ×%d · 점수만" % combo_count
+				feedback_label.add_theme_color_override("font_color", Color("64748b"))
+			elif result.mixed_groups == 0 and result.same_only_groups > 0:
 				feedback_label.text = "에너지 0 · 점수만"
 				feedback_label.add_theme_color_override("font_color", Color("64748b"))
 				print("에너지 0 · 점수만 | 같은 분모 라인 %d개, 점수 +%d" % [result.same_only_groups, result.score])
@@ -343,6 +348,11 @@ func process_board_state(award_progress: bool = true):
 		await refill_board()
 		
 		groups = MatchRules.find_match_groups(grid)
+		if award_progress and combo_count >= MAX_CASCADE_WAVES and not groups.is_empty():
+			print("cascade cap: %d waves settled (extra waves score/energy 0)" % combo_count)
+			var settled: bool = await _settle_cascade_board()
+			if settled:
+				groups = []
 	
 	if award_progress:
 		_check_end_state()
@@ -473,6 +483,29 @@ func _pick_stage_tile() -> Vector2i:
 			return Vector2i(int(t.num), int(t.den))
 	var last = current_tiles[current_tiles.size() - 1]
 	return Vector2i(int(last.num), int(last.den))
+
+# Phase 3 게이트: 자동 연쇄는 최대 MAX_CASCADE_WAVES물결까지만. 남은 매치는 점수·에너지 없이 안정 보드로 정리한다.
+func _settle_cascade_board() -> bool:
+	var seed_base := current_seed + moves_left * 131 + combo_count * 7919 + shuffle_count * 104729
+	var new_board: Array = []
+	for k in 5:
+		new_board = _generate_fraction_board(seed_base + k * 104729)
+		if not new_board.is_empty():
+			break
+	if new_board.is_empty():
+		push_warning("cascade cap: 안정 보드를 만들지 못해 연쇄를 계속합니다.")
+		return false
+	for x in width:
+		for y in height:
+			var tile = grid[x][y]
+			if tile == null:
+				continue
+			tile.setup_fraction(int(new_board[x][y].num), int(new_board[x][y].den))
+			tile.scale = Vector2(0.35, 0.35)
+			var tween = tile.create_tween()
+			tween.tween_property(tile, "scale", Vector2(0.5, 0.5), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(0.2).timeout
+	return true
 
 # Phase 2.6: 막힌 보드(유효 이동 0)일 때 이동 수 차감 없이 자동 셔플
 func _generate_fraction_board(seed_base: int) -> Array:

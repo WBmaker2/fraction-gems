@@ -1,5 +1,25 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.2.11 — 2026-12-16 (Phase 3 게이트 통과 — 같은 분모 우회 차단·연쇄 상한)
+
+### 추가·변경
+- `scripts/match_rules.gd`: `score_groups(groups, board, chain = 1, energy_enabled = true)`
+  - `energy_enabled=false`(자동 연쇄 물결)이면 혼합 그룹 수만 세고 에너지·삼색 보너스 0, 점수만 계산
+- `scripts/main.gd`
+  - 스왑 직후 첫 물결(`combo_count == 1`)에서만 에너지·삼색 보너스 계산, 자동 연쇄는 점수만
+  - 연쇄 물결 피드백 `연쇄 ×N · 점수만`
+  - `MAX_CASCADE_WAVES = 3` 상한, `_settle_cascade_board()`로 3물결 뒤 남은 매치를 점수·에너지 없이 안정 보드로 정리
+- `tests/test_match_rules.gd`: 자동 연쇄 물결(일반·삼색) 에너지 0·보너스 0·점수만 검사 추가
+- `docs/learning-loop-contract.md`, `docs/level-plan.md`, `docs/technical-design.md`, `README.md`: 에너지·연쇄 규칙과 Phase 3 완료 상태 갱신
+- `docs/phase3-gate.md`: 게이트 항목별 실측 증거·남은 위험 기록
+
+### 확인
+- 등불 1~6 실제 규칙 클리어: 1·2·2·4·6·6수, 모두 ★★★·힌트 0회, `밝힌 등불 6 / 6`, `분수 도감 10 / 11`
+- 같은 분모 전용: 등불 1 7수 뒤 에너지 0/8, 등불 2 1수 뒤 에너지 0/12 → 남은 유효 이동이 모두 혼합 등치라 목표 도달 불가
+- 패배 원인·`다시 하기` 기본 포커스·자동 힌트(10초 idle, `hints_used=1` 저장)·세이브 동작 확인
+- `test_match_rules` 35/35, `test_save_game` 33/33, `test_fraction` 5/5 통과, 게임 로그 오류·경고 0
+- 검증용 임시 세이브 삭제 후 사용자 세이브 보존 확인
+
 ## v0.2.10 — 2026-12-16 (Phase 3 Step 3.8 — 분수 도감)
 
 ### 추가·변경

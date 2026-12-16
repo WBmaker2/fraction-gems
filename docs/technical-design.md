@@ -209,8 +209,9 @@ static func label(num: int, den: int) -> String:
 
 ```gdscript
 # groups: Array[Array[Dictionary]]  (각 그룹은 {x, y, num, den} 배열)
+# energy_enabled=false(자동 연쇄 물결)이면 혼합 그룹 수만 세고 에너지·삼색 보너스는 0, 점수만 계산
 # return: {energy:int, bonus:int, score:int, mixed_groups:int, same_only_groups:int}
-static func score_groups(groups: Array, chain: int) -> Dictionary:
+static func score_groups(groups: Array, chain: int, energy_enabled: bool = true) -> Dictionary:
     var energy := 0
     var bonus := 0
     var score := 0
@@ -223,16 +224,20 @@ static func score_groups(groups: Array, chain: int) -> Dictionary:
         var tiles_score := g.size() * 10 * chain
         if dens.size() >= 2:
             mixed += 1
-            energy += g.size()
             tiles_score += 20
-            if dens.size() >= 3:
-                bonus += 2
+            if energy_enabled:
+                energy += g.size()
+                if dens.size() >= 3:
+                    bonus += 2
         else:
             same_only += 1
         score += tiles_score
     return {"energy": energy + bonus, "bonus": bonus, "score": score,
             "mixed_groups": mixed, "same_only_groups": same_only}
 ```
+
+- `main.gd`는 `combo_count == 1`(스왑 직후 첫 물결)일 때만 `energy_enabled=true`로 호출한다. 자동 연쇄(`combo_count >= 2`)는 `energy_enabled=false`라서 점수만 오른다. 이로써 같은 분모만 잇는 우회 플레이가 연쇄 운으로 목표에 도달하는 일을 막는다.
+- 자동 연쇄는 `MAX_CASCADE_WAVES = 3`물결(첫 물결 포함)까지 처리한다. 3물결 뒤 매치가 남으면 `_settle_cascade_board()`가 `generate_board`로 안정 보드를 만들어 점수·에너지 없이 정리한다. 피드백 문구는 `연쇄 ×N · 점수만`.
 
 ### 5.4 보드 생성·보충·막힘
 
@@ -251,7 +256,7 @@ static func score_groups(groups: Array, chain: int) -> Dictionary:
                → 등불 에너지 ≥ 목표면 승리 / 이동 0이면 패배 / 아니면 입력 대기 (+ 막힘 검사)
 ```
 
-- 연쇄는 최대 안전 상한(예: 20)으로 두고 무한 루프 방지.
+- 연쇄는 최대 `MAX_CASCADE_WAVES = 3`물결(첫 물결 포함)까지. 에너지는 첫 물결에서만 오르고, 연쇄 물결은 점수만 오른다. 3물결 뒤 남은 매치는 안정 보드로 정리한다.
 - 애니메이션 중 입력 잠금(`is_resolving`), 속도는 Phase 4에서 튜닝(연쇄가 길 때 살짝 빨라지게).
 
 ### 5.6 별 계산
@@ -330,7 +335,7 @@ func punch_big() -> void:
 - **규칙 단위 테스트 (`tests/test_fraction.gd`, headless):**
   - `Frac.eq`: 동치 쌍(1/2,2/4)·비동치(2/3,3/4)·경계(9/12,3/4).
   - `Frac.family_key`: 약분 결과.
-  - `score_groups`: 같은 분모만 3개 → energy 0 / 혼합 3개 → energy 3 / 삼색 4개 → energy 4+2 / 연쇄 배율은 점수만.
+  - `score_groups`: 같은 분모만 3개 → energy 0 / 혼합 3개 → energy 3 / 삼색 4개 → energy 4+2 / 연쇄 물결(`energy_enabled=false`)은 에너지 0·삼색 보너스 0, 점수 배율만.
   - 매치 탐지: 가로 3, 세로 3, L자 교차(중복 제거), 4연속, 비동치 섞임(무효).
   - 보드 생성기: 200개 시드에 대해 (a) 초기 3연속 없음 (b) `find_valid_moves()` 비어 있지 않음.
   - `stars_for`: 경계값.

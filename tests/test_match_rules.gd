@@ -90,8 +90,12 @@ func _init() -> void:
 	check(s_tri.energy == 6 and s_tri.bonus == 2 and s_tri.mixed_groups == 1, "삼색 4개 → energy 4+2=6, bonus 2")
 	check(s_tri.score == 60, "삼색 4개 → 점수 60")
 
-	var s_chain = MatchRules.score_groups(MatchRules.find_match_groups(b_mix), b_mix, 2)
-	check(s_chain.energy == 3 and s_chain.score == 80, "연쇄 ×2 → 에너지는 그대로 3, 점수만 80")
+	var s_chain = MatchRules.score_groups(MatchRules.find_match_groups(b_mix), b_mix, 2, false)
+	check(s_chain.energy == 0 and s_chain.bonus == 0 and s_chain.mixed_groups == 1 and s_chain.score == 80, "자동 연쇄(2물결) → 에너지 0·보너스 0, 점수만 80")
+	var s_chain_tri = MatchRules.score_groups(MatchRules.find_match_groups(b_three), b_three, 2, false)
+	check(s_chain_tri.energy == 0 and s_chain_tri.bonus == 0 and s_chain_tri.mixed_groups == 1 and s_chain_tri.score == 80, "자동 연쇄 삼색 그룹 → 삼색 보너스 에너지도 0, 점수만 80")
+	var s_first = MatchRules.score_groups(MatchRules.find_match_groups(b_three), b_three, 1, true)
+	check(s_first.energy == 5 and s_first.bonus == 2, "첫 물결 삼색 3개 → 에너지 5(3+2), 보너스 2")
 
 	# 한 물결에 같은 분모 그룹 + 혼합 그룹이 함께 있을 때
 	var b_both := board_from_rows([

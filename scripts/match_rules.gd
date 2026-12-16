@@ -86,8 +86,9 @@ static func _connected_groups(matched: Dictionary, cols: int, rows: int) -> Arra
 	return groups
 
 # groups: Array[Array[Vector2i]], board: Array of columns, chain: 1부터 시작하는 연쇄 배율
+# energy_enabled=false(자동 연쇄 물결)이면 혼합 그룹 수만 세고 에너지·삼색 보너스는 0, 점수만 계산한다.
 # 반환: {"energy": int, "bonus": int, "score": int, "mixed_groups": int, "same_only_groups": int}
-static func score_groups(groups: Array, board: Array, chain: int = 1) -> Dictionary:
+static func score_groups(groups: Array, board: Array, chain: int = 1, energy_enabled: bool = true) -> Dictionary:
 	var energy := 0
 	var bonus := 0
 	var score := 0
@@ -115,10 +116,11 @@ static func score_groups(groups: Array, board: Array, chain: int = 1) -> Diction
 		var tiles_score: int = count * 10 * safe_chain
 		if dens.size() >= 2:
 			mixed += 1
-			energy += count
 			tiles_score += 20
-			if dens.size() >= 3:
-				bonus += 2
+			if energy_enabled:
+				energy += count
+				if dens.size() >= 3:
+					bonus += 2
 		else:
 			same_only += 1
 		score += tiles_score
