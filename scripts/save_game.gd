@@ -136,6 +136,14 @@ func get_record(id: String) -> Dictionary:
 func is_unlocked(index: int) -> bool:
 	return index >= 1 and index <= unlocked_lantern
 
+func discover_family(key: String) -> bool:
+	var clean := key.strip_edges()
+	if clean.is_empty() or discovered_families.has(clean):
+		return false
+	discovered_families.append(clean)
+	save_progress()
+	return true
+
 func record_hint(id: String) -> void:
 	var rec := get_record(id)
 	rec["hints_used"] = int(rec.get("hints_used", 0)) + 1

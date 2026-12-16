@@ -130,6 +130,28 @@ static func score_groups(groups: Array, board: Array, chain: int = 1) -> Diction
 		"same_only_groups": same_only,
 	}
 
+# 그룹들 중 분모가 2종 이상 섞인 등치 그룹의 기약분수 가족 키(중복 제거, 등장 순).
+# 같은 분모만 이은 그룹은 등치 가족 발견으로 세지 않는다.
+static func families_in_groups(groups: Array, board: Array) -> Array:
+	var found: Array = []
+	for group in groups:
+		var by_family := {}
+		for pos in group:
+			var p: Vector2i = pos
+			if p.x < 0 or p.x >= board.size() or p.y < 0 or p.y >= (board[p.x] as Array).size():
+				continue
+			var tile = board[p.x][p.y]
+			if tile == null:
+				continue
+			var key := Frac.family_key(int(tile.num), int(tile.den))
+			if not by_family.has(key):
+				by_family[key] = {}
+			by_family[key][int(tile.den)] = true
+		for key in by_family.keys():
+			if (by_family[key] as Dictionary).size() >= 2 and not found.has(key):
+				found.append(key)
+	return found
+
 # 스왑하면 매치가 생기는 인접 쌍 목록. 입력 board는 변경하지 않음.
 # 반환: Array of [Vector2i, Vector2i] — [왼쪽/위, 오른쪽/아래]
 static func find_valid_moves(board: Array) -> Array:

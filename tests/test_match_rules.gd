@@ -102,6 +102,31 @@ func _init() -> void:
 	var s_both = MatchRules.score_groups(MatchRules.find_match_groups(b_both), b_both, 1)
 	check(s_both.energy == 3 and s_both.mixed_groups == 1 and s_both.same_only_groups == 1 and s_both.score == 80, "같은 분모 + 혼합 그룹 동시 → energy 3, mixed 1, same_only 1, score 80")
 
+	# 2b) families_in_groups: 분모가 2종 이상 섞인 등치 그룹만 가족 키로
+	check(MatchRules.families_in_groups(MatchRules.find_match_groups(b_mix), b_mix) == ["1/2"], "families_in_groups: 1/2,2/4,1/2 → 1/2 가족")
+	check(MatchRules.families_in_groups(MatchRules.find_match_groups(b_same), b_same).is_empty(), "families_in_groups: 같은 분모 1/4만 → 발견 없음")
+	var b_four := row([tile(1, 2), tile(2, 4), tile(3, 6), tile(4, 8)])
+	check(MatchRules.families_in_groups(MatchRules.find_match_groups(b_four), b_four) == ["1/2"], "families_in_groups: 1/2 네 표현 → 한 가족")
+	var b_keys := board_from_rows([
+		[tile(1, 2), tile(2, 4), tile(1, 2)],
+		[tile(1, 4), tile(1, 4), tile(1, 4)],
+		[tile(3, 4), tile(6, 8), tile(9, 12)],
+		[tile(3, 6), tile(4, 8), tile(2, 4)],
+	])
+	var key_groups := [
+		[Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)],
+		[Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)],
+		[Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)],
+		[Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3)],
+	]
+	check(MatchRules.families_in_groups(key_groups, b_keys) == ["1/2", "3/4"], "families_in_groups: 여러 가족은 등장 순 중복 제거, 같은 분모 그룹 제외")
+	var merged_board := board_from_rows([
+		[tile(1, 2), tile(2, 4), tile(1, 2)],
+		[tile(3, 4), tile(6, 8), tile(3, 4)],
+	])
+	var merged_groups = MatchRules.find_match_groups(merged_board)
+	check(merged_groups.size() == 1 and MatchRules.families_in_groups(merged_groups, merged_board) == ["1/2", "3/4"], "families_in_groups: 인접해 합쳐진 그룹도 가족별로 판정")
+
 	# 3) find_valid_moves: 스왑해야만 매치가 생기는 보드
 	var x2 := tile(1, 2)
 	var w := tile(1, 3)

@@ -1,5 +1,24 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.2.10 — 2026-12-16 (Phase 3 Step 3.8 — 분수 도감)
+
+### 추가·변경
+- `scripts/match_rules.gd`: `families_in_groups(groups, board)` — 분모 2종 이상이 섞인 등치 그룹의 기약분수 가족 키 추출(같은 분모 그룹 제외, 인접해 합쳐진 그룹은 가족별 판정)
+- `scripts/save_game.gd`: `discover_family(key)` — 처음 발견한 가족만 `discovered_families`에 추가하고 즉시 저장
+- `scripts/main.gd`: 점수 물결마다 새 가족을 도감에 등록하고 콘솔에 `도감 발견: <가족> 가족` 출력
+- `scripts/lantern_map.gd`: `분수 도감 N / 11` 버튼과 4열×3행 도감 모달
+  - 발견 카드: `1/2 가족`·`1/2 · 2/4 · 3/6 · 4/8`·`발견 완료`
+  - 미발견 카드: `??? 가족`·`· · ·`·`아직 발견하지 못했어요`
+  - `닫기` 버튼·`Esc` 닫기, 열기/닫기 시 포커스 이동
+- `tests/test_match_rules.gd`, `tests/test_save_game.gd`: 도감 테스트 추가
+- `README.md`, `docs/implementation-plan.md`: 진행 현황 갱신
+
+### 확인
+- 지도 `분수 도감 0 / 11`, 모달 11장 미발견 → 혼합 등치 스왑 후 `discovered_families=["1/2"]`·저장 JSON 반영·콘솔 `도감 발견: 1/2 가족`
+- 지도 `분수 도감 1 / 11`, FamilyCard6 `1/2 가족`·`1/2 · 2/4 · 3/6 · 4/8`·`발견 완료`, 나머지 10장 `??? 가족`
+- 게임 종료·재실행 후 도감 상태 유지
+- `test_match_rules` 33/33, `test_save_game` 33/33, `test_fraction` 5/5 통과
+
 ## v0.2.9 — 2026-12-16 (Phase 3 Step 3.7 — 로컬 JSON 세이브·복원)
 
 ### 추가·변경

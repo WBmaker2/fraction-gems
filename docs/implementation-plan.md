@@ -308,7 +308,7 @@ static func generate_board(cols: int, rows: int, tiles: Array, rng_seed: int) ->
 | Phase 0 워밍업 | ☑ 완료 (2026-12-15 · 연습 프로젝트 `match3-lab`, 웹 빌드까지 확인) |
 | Phase 1 규칙·테스트 | ☑ 완료 (2026-12-15 · Godot 4.8 프로젝트 초기화, `scripts/frac.gd`, 헤드리스 테스트 `passed=5 failed=0`, `data/stages.json` 등불 1 데이터 Godot 파싱 확인) |
 | Phase 2 그레이박스 | ☑ 완료 (2026-12-16 · 그레이박스 3판 플레이 메모 `docs/graybox-playtest.md`, 기능 게이트 통과. 연쇄 폭주·낮은 목표 에너지 난이도 조정은 Phase 3에서 최우선 반영) |
-| Phase 3 학습 규칙·등불 6개·세이브 | ◐ 진행 중 — Step 3.1~3.7 완료 (2026-12-16 · 등불 지도·해금, 10초 idle/연속 무효 스왑 힌트, 승리/패배 결과 오버레이·`다시 하기` 기본 포커스, 로컬 JSON 세이브·복원·손상 복구, Step 3.8 선택) |
+| Phase 3 학습 규칙·등불 6개·세이브 | ◐ 진행 중 — Step 3.1~3.8 완료 (2026-12-16 · 등불 지도·해금, 10초 idle/연속 무효 스왑 힌트, 승리/패배 결과 오버레이·`다시 하기` 기본 포커스, 로컬 JSON 세이브·복원·손상 복구, 분수 도감 11종 / Phase 3 게이트 점검 남음) |
 | Phase 4 손맛·프레젠테이션 | ☐ |
 | Phase 5 프레임·접근성·대화 | ☐ |
 | Phase 6 웹 빌드·QA·플레이테스트 | ☐ |

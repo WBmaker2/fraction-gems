@@ -52,6 +52,17 @@ func _init() -> void:
 	check(save2.unlocked_lantern == 2 and save2.is_unlocked(2) and not save2.is_unlocked(3), "복원: 등불 2까지 해금")
 	check(save2.lanterns.has("lantern-1") and not save2.lanterns.has("lantern-2"), "복원: 등불별 기록 분리")
 
+	# 2b) 도감 가족 발견: 처음만 추가·즉시 저장, 중복·빈 키 무시
+	check(save2.discover_family("1/2") == true, "도감 가족 첫 발견 → true")
+	check(save2.discover_family("1/2") == false, "도감 가족 중복 발견 → false")
+	check(save2.discover_family("  ") == false, "빈 가족 키는 추가하지 않음")
+	check(save2.discovered_families == ["1/2"], "도감 가족 목록에 1/2 한 번")
+	var raw_fam = JSON.parse_string(FileAccess.get_file_as_string(TEST_PATH))
+	check(raw_fam.get("discovered_families", []) == ["1/2"], "도감 발견 즉시 JSON 저장")
+	var save2b = new_save()
+	save2b.load_progress()
+	check(save2b.discovered_families == ["1/2"], "도감 가족 재로드 유지")
+
 	# 3) 낮은 기록은 최고 기록을 덮지 않고, 다음 등불 클리어 시 해금 증가
 	save2.record_clear("lantern-1", 1, 100, 2)
 	rec1 = save2.get_record("lantern-1")
@@ -103,7 +114,7 @@ func _init() -> void:
 
 	if FileAccess.file_exists(TEST_PATH):
 		DirAccess.remove_absolute(abs_path)
-	for s in [save1, save2, save3, save4, save5]:
+	for s in [save1, save2, save2b, save3, save4, save5]:
 		s.free()
 	print("passed=%d failed=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

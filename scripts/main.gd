@@ -318,6 +318,9 @@ func process_board_state(award_progress: bool = true):
 					feedback_label.text += " (같은 분모 라인은 에너지 0)"
 				feedback_label.add_theme_color_override("font_color", Color("1f7a5c"))
 			print("combo=%d groups=%d energy=+%d bonus=%d score=+%d mixed=%d same_only=%d | total energy=%d/%d score=%d moves=%d" % [combo_count, groups.size(), result.energy, result.bonus, result.score, result.mixed_groups, result.same_only_groups, energy, goal_energy, score, moves_left])
+			for family in MatchRules.families_in_groups(groups, grid):
+				if SaveGame.discover_family(str(family)):
+					print("도감 발견: %s 가족" % str(family))
 		
 		for group in groups:
 			for pos in group:
