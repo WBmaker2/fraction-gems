@@ -1,5 +1,23 @@
 # 변경 이력 (CHANGELOG)
 
+## v0.2.9 — 2026-12-16 (Phase 3 Step 3.7 — 로컬 JSON 세이브·복원)
+
+### 추가·변경
+- `scripts/save_game.gd`
+  - `user://fraction_gems_save.json`에 `version: 1` · `unlocked_lantern` · `lanterns`(등불별 `cleared`·`stars`·`best_score`·`best_moves_left`·`hints_used`) · `discovered_families` 저장
+  - 시작 시 `_ready()`에서 자동 복원, 힌트·클리어·실패 직후 즉시 저장
+  - `save_path` 속성으로 저장 경로 지정 가능(테스트용)
+  - 파일 없음 → 기본값, JSON 문법 오류·지원하지 않는 버전 → 경고 후 기본값 복구, 잘못된 필드 → 경고 후 범위/기본값 보정
+- `scripts/main.gd`: 패배 결과 표시 시 `SaveGame.save_progress()` 호출
+- `tests/test_save_game.gd`: 저장·복원·손상 복구 자동 테스트 27개 추가
+- `README.md`, `docs/implementation-plan.md`: 진행 현황 갱신
+
+### 확인
+- 클리어(★★★, 점수 2640, 남은 이동 15, 힌트 2회) 후 게임 종료·재실행 → 지도 카드 `★★★·최고 점수 2640점·다시 도전`, 등불 2 해금, `hints_used=2` 유지
+- 등불 2 패배 결과에서 `last_save_ok=true`, 세이브 파일 수정 시각 갱신·JSON 유효
+- `{ broken json` 재실행 → 경고 1줄과 기본값 복구, 다음 힌트 저장으로 정상 JSON 재생성, 원래 세이브 복원 후 별·점수·해금 유지
+- `test_save_game` 27/27, `test_fraction` 5/5, `test_match_rules` 28/28 통과
+
 ## v0.2.8 — 2026-12-16 (Phase 3 Step 3.6 — 결과 오버레이)
 
 ### 추가·변경

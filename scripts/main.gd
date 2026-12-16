@@ -374,6 +374,7 @@ func _show_result(is_win: bool) -> void:
 	else:
 		var deficit := maxi(goal_energy - energy, 0)
 		result_label.text = "아깝다! 등불 에너지 %d 부족\n등불 에너지 %d / %d · 점수 %d · 같은 분수만 이은 라인 %d회 (에너지 0)\n힌트: %s" % [deficit, energy, goal_energy, score, same_only_lines, fail_hint]
+		SaveGame.save_progress()
 	result_label.visible = true
 	result_backdrop.visible = true
 	retry_button.visible = true
